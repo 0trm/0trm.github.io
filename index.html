@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Tomás Ravalli (0trm)</title>
+<meta name="description" content="Tomás Ravalli (0trm), product data scientist in Barcelona: projects, case studies and writing on analysis, experimentation and forecasting for product teams.">
+<link rel="canonical" href="https://0trm.dev/">
+<!-- For agents (llmstxt.org): /llms.txt is both this page in Markdown and the file that describes the site -->
+<link rel="alternate" type="text/markdown" href="/llms.txt">
+<link rel="describedby" href="/llms.txt">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/space-grotesk-600-title.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tomás Ravalli">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://0trm.dev/">
+<meta property="og:title" content="Tomás Ravalli (0trm)">
+<meta property="og:description" content="Tomás Ravalli (0trm), product data scientist in Barcelona: projects, case studies and writing on analysis, experimentation and forecasting for product teams.">
+<meta property="og:image" content="https://0trm.dev/img/flow-og.jpg">
+<meta property="og:image:width" content="1170">
+<meta property="og:image:height" content="614">
+<meta property="og:image:alt" content="Short dashes laid along a flowing field">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Tomás Ravalli",
+    "alternateName": ["0trm", "0trm.dev"],
+    "url": "https://0trm.dev/"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "mainEntity": {
+      "@type": "Person",
+      "@id": "https://0trm.dev/#person",
+      "name": "Tomás Ravalli",
+      "alternateName": "0trm",
+      "url": "https://0trm.dev/",
+      "description": "I work with PMs, designers and engineers to steer roadmaps and grow products with data.",
+      "email": "hello@0trm.dev",
+      "jobTitle": "Product Data Scientist",
+      "homeLocation": { "@type": "Place", "name": "Barcelona, Spain" },
+      "sameAs": ["https://github.com/0trm", "https://www.linkedin.com/in/0trm"]
+    }
+  }
+]
+</script>
+<script>
+  /* Before paint, so the page never flashes the other theme first */
+  (function () {
+    var t;
+    try { t = localStorage.getItem("0trm-theme"); } catch (e) {}
+    // Dark unless the visitor picked light with the button, whatever the system says
+    document.documentElement.dataset.theme = t === "light" ? "light" : "dark";
+  })();
+</script>
+<script>
+  /* Chrome on iPhone before 158 hides the top of a page a link opened in a new tab behind its toolbar once you scroll (Chromium bug 535595895), so there links open in this tab */
+  (function () {
+    var v = /CriOS\/(\d+)/.exec(navigator.userAgent);
+    if (!v || +v[1] >= 158) return;
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[target="_blank"]');
+      if (a) a.removeAttribute("target");
+    }, true);
+  })();
+</script>
+<style>
+:root {
+  --bg: #fafafa;
+  --text: #383a42;
+  --muted: #696c77;
+  --link: #155aef;
+  --visited: #a626a4;
+  --bar: #f0f0f0;
+  --rule: #d6d6d7;
+  --painting: none;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #282c34;
+    --text: #d7dae0;
+    --muted: #9da5b4;
+    --link: #61afef;
+    --visited: #cf8ce2;
+    --bar: #353b45;
+    --rule: #3e4451;
+    --painting: brightness(.85);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #282c34;
+  --text: #d7dae0;
+  --muted: #9da5b4;
+  --link: #61afef;
+  --visited: #cf8ce2;
+  --bar: #353b45;
+  --rule: #3e4451;
+  --painting: brightness(.85);
+  color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.4 Verdana, Geneva, Tahoma, sans-serif;
+  overflow-wrap: break-word;
+}
+/* Underlines 1px thick, a little below the text, in 40% of the link's color, full on hover */
+a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+a:hover { text-decoration-color: currentColor; }
+a:visited { color: var(--visited); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+
+/* Theme: one button showing the theme a click switches to */
+.toggle button { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; padding: 0; background: none; border: 0; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.toggle button:hover { color: var(--text); }
+.toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.toggle .to-light { display: none; }
+:root[data-theme="dark"] .toggle .to-dark { display: none; }
+:root[data-theme="dark"] .toggle .to-light { display: inline-flex; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .toggle .to-dark { display: none; }
+  :root:not([data-theme="light"]) .toggle .to-light { display: inline-flex; }
+}
+header { position: relative; }
+header .toggle { position: absolute; top: 0; right: 0; }
+@media (max-width: 1023px) {
+  header .toggle { top: 4px; }
+  /* Phones: the intro is one paragraph, without the desktop's line break */
+  .intro br { display: none; }
+}
+
+
+
+
+/* The name in Space Grotesk SemiBold (The Space Grotesk Project Authors, SIL Open Font License 1.1), cut to the letters of "Tomás Ravalli" (1.9 KB, from Google Fonts' text= subset); the rest of the page stays in Verdana */
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/space-grotesk-600-title.woff2") format("woff2"); }
+h1 { font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif; font-weight: 600; font-size: 25px; letter-spacing: -.015em; line-height: 1.15; margin: 14px 0 6px; }
+header p { margin: 0 0 8px; }
+/* LinkedIn and GitHub as icons (Bootstrap Icons 1.11.3, MIT), muted like the theme button; their names stay as hidden text for screen readers and click counts */
+.links { display: flex; align-items: center; gap: 9px; }
+.links .ico, .links .ico:visited { display: inline-flex; color: var(--muted); }
+.links .ico:hover { color: var(--text); }
+.links .ico + .ico { margin-left: .35em; }
+.links .ico svg { width: 16.15px; height: 16.15px; fill: currentColor; }
+.links .sep { width: 1px; height: 14px; background: var(--rule); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.role { color: var(--muted); }
+/* The 📍 pin, drawn so it looks the same on every device, and centred on the word after it */
+.pin { width: .62em; height: .95em; vertical-align: -.095em; margin: 0 -.05em 0 .55em; overflow: visible; color: #bc534a; }
+.pin .needle { stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.pin .head { fill: currentColor; }
+.pin .shine { fill: var(--bg); opacity: .55; }
+abbr[title] { text-decoration: none; }
+
+hr { border: 0; border-top: 1px solid var(--rule); margin: 16px 0; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+/* Column labels and section numbers muted, so the names and rows lead */
+thead th { font-weight: bold; color: var(--muted); border-bottom-color: var(--text); }
+tbody th[scope="rowgroup"] {
+  background: var(--bar);
+  font-weight: bold;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+/* The Links cell muted like a summary's 'Also' line, its links in the link color */
+td.n, td.k, td.l { color: var(--muted); }
+td.n { white-space: nowrap; }
+@media (min-width: 1024px) {
+  /* One line per row: fixed columns, and anything longer than its cell ends in an ellipsis */
+  table { table-layout: fixed; }
+  tbody td, tbody th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  tbody td { padding-top: 4.5px; padding-bottom: 4.5px; }
+  col.n { width: 3.6em; }
+  col.t { width: 22%; }
+  col.k { width: 8.6em; }
+  col.l { width: 9.8em; }
+  /* A link to a row lands with the name still on screen */
+  tbody tr.item { scroll-margin-top: 45vh; }
+}
+
+/* A row opens its summary in the row beneath it, written in by tools/build_short.py from short/<slug>/index.md */
+tbody tr.item { cursor: pointer; }
+@media (hover: hover) { tbody tr.item:hover td { background: color-mix(in srgb, var(--bar) 55%, transparent); } }
+/* Row titles open in place, so they stay blue after a visit */
+td.t a:visited { color: var(--link); }
+/* The chevron drawn as a line, like the page's other icons, and turned down when the row is open */
+.chev { display: inline-flex; align-items: center; justify-content: center; width: 8px; height: 8px; margin-right: 3px; vertical-align: 2px; color: var(--muted); transition: transform .2s ease-out; }
+.chev::before { content: ""; width: 3.6px; height: 3.6px; margin-left: -1.5px; border-right: 1.4px solid currentColor; border-bottom: 1.4px solid currentColor; transform: rotate(-45deg); }
+tr.open .chev { transform: rotate(90deg); }
+tr.open td.t a { font-weight: bold; }
+tr.open td { border-bottom-color: transparent; }
+/* An open row's short text fades out as its summary fades in: the text goes, the cell and its tint stay */
+td.w { transition: color .2s ease-out; }
+tr.open td.w { color: transparent; }
+/* An open row and its summary share a faint tint, so they read as one block, and the summary fades in */
+tr.open td, tr.open + tr.more td { background: color-mix(in srgb, var(--bar) 55%, transparent); }
+@media (hover: hover) { tbody tr.item.open:hover td { background: var(--bar); } }
+tr.more:not([hidden]) .sum { animation: sum-in .2s ease-out; }
+@keyframes sum-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  tr.more:not([hidden]) .sum { animation: none; }
+  .chev, td.w { transition: none; }
+}
+tbody tr.more td { white-space: normal; overflow: visible; }
+.sum { max-width: 44em; padding: 0 0 10px; }
+.sum p { margin: 0 0 8px; line-height: 1.6; }
+/* The full version on the left, after a line icon for its kind; side links on the right */
+.go { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; font-size: 12px; }
+.go .full { display: inline-flex; align-items: center; gap: 2px; font-weight: bold; white-space: nowrap; }
+.go .full svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.go .also { color: var(--muted); }
+
+/* A blank line above the footer: 26px, plus one line of its 11px text at line-height 1.4 */
+footer { font-size: 11px; color: var(--muted); margin: 41.4px 0 18px; }
+footer p { margin: 0; }
+footer p + p { margin-top: 4px; }
+
+
+@media (max-width: 1023px) {
+  /* Phones: each row is its year, name and where on one line; its summary, when open, takes the place of the what, and its links, without a Links cell, end the summary */
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table, tbody, tr, th, td { display: block; }
+  tbody tr { display: grid; grid-template-columns: 2.8em minmax(0, 1fr) auto; column-gap: 6px; border-bottom: 1px solid var(--rule); padding: 8px 0; }
+  th, td { border: 0; padding: 0 4px; }
+  tbody tr:first-child { display: block; padding: 0; border: 0; }
+  tbody th[scope="rowgroup"] { padding: 3px 4px; margin-top: 6px; }
+  colgroup { display: none; }
+  td.n { grid-row: 1; }
+  td.t { grid-column: 2; grid-row: 1; }
+  td.k { grid-column: 3; grid-row: 1; font-size: 12px; }
+  td.w { display: none; }
+  td.l { display: none; }
+  .go .wide { display: none; }
+  tbody tr.item { align-items: baseline; }
+  tbody tr.item.open { border-bottom: 0; padding-bottom: 4px; }
+  tbody tr.more { display: block; padding: 2px 0 12px calc(2.8em + 6px); }
+  tbody tr.more td.n { display: none; }
+  td.t a:focus-visible { outline-offset: -1px; }
+  /* The open tint goes on the whole row, so the grid's gaps take it too */
+  tr.open td, tr.open + tr.more td { background: none; }
+  tbody tr.item.open, tbody tr.item.open + tr.more { background: color-mix(in srgb, var(--bar) 55%, transparent); }
+}
+tbody tr.more[hidden] { display: none; }
+/* Each section bar's icon expands or collapses its rows, drawn like the theme button and centered on the bar's height */
+tbody th[scope="rowgroup"] { position: relative; }
+tbody th[scope="rowgroup"] .grp { position: absolute; top: 50%; right: 2px; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 22px; height: 20px; padding: 0; background: none; border: 0; color: var(--muted); cursor: pointer; }
+tbody th[scope="rowgroup"] .grp:hover { color: var(--text); }
+.grp:focus-visible { outline-offset: -2px; }
+.grp svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.grp .fold, .grp[aria-expanded="true"] .unfold { display: none; }
+.grp[aria-expanded="true"] .fold { display: inline; }
+img { display: block; max-width: 100%; height: auto; filter: var(--painting); }
+
+.wrap { padding: 8px 20px 20px; }
+/* Beside the table, the picture is set on the page's own lines: its top on the top of the name's capitals, 27.28px down the page. It is 278.22px square, 2.5% smaller than the 285.35px that put its bottom on the rule under the third row */
+.side { margin: 19.28px 0 0; }
+/* The picture's dashes, drawn by the script on a canvas over the picture in the page's ink, so they follow the theme; the picture keeps the space, and shows when the script can't draw them */
+.pic { display: block; position: relative; }
+.pic picture { display: contents; }
+.field { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ink .pic img { visibility: hidden; }
+/* Under the picture beside the table, so desktop only: small, lower case, in --muted */
+.caption { font-size: 10.5px; line-height: 1.45; color: var(--muted); margin: 8px 0 0; text-align: right; }
+@media (min-width: 1024px) {
+  /* The table takes its 960px first, the width at which every short text and an open row's bold name fit on one line; the picture gets what is left, up to 278.22px, after a gap of 140px that shrinks toward 40px. Past that the leftover width stays on the right, so the picture keeps to the table */
+  .wrap { display: grid; grid-template-columns: minmax(0, 960px) minmax(0, 1fr); column-gap: clamp(40px, 100% - 278.22px - 960px, 140px); justify-content: start; }
+  .side { position: sticky; top: 20px; align-self: start; justify-self: start; width: min(100%, 278.22px); }
+  .strip { display: none; }
+  .go .narrow { display: none; }
+}
+/* Below 1240px there is no room for the picture beside a 960px table, so it goes */
+@media (min-width: 1024px) and (max-width: 1239px) { .wrap { grid-template-columns: minmax(0, 960px); } .side { display: none; } }
+@media (max-width: 1023px) {
+  .wrap { padding: 0 16px 20px; }
+  .side { display: none; }
+  .strip { margin: 0 -16px 22px; }
+  .strip img { width: 100%; aspect-ratio: 3 / 1; object-fit: cover; max-height: 200px; }
+}
+/* Phones held upright: the picture, header and rule stay at the top. With the script (which adds .shrink) they fold as the page scrolls under them: the picture thins to a band, the name shrinks under it, and the role, intro and links slide up behind the name and fade. --p, from 0 to 1, is how far they have folded; their full height, --h, stays in the page as space, so the table never jumps. Wider screens leave them in the flow, since the picture grows with the width, to about 280px on a phone held sideways */
+@media (max-width: 600px) {
+  .top { position: sticky; top: 0; z-index: 1; margin: 0 -16px; padding: 0 16px; background: var(--bg); }
+  /* Lower than the 3:1 band on wider screens: 87px on a 375px phone, 5% lower than the 92px it was. It shows its own frame, lower in the picture (img/flow-phone.jpg) */
+  .strip img { aspect-ratio: 4.302 / 1; }
+  /* A margin, not padding, so the section bar's 6px margin still folds into it, as it folds into the rule's */
+  .shrink main { margin-top: var(--h); }
+  /* Room to scroll the whole fold, --run, even when the closed table is shorter than the window */
+  :root.shrink { min-height: calc(100vh + var(--run, 0px) + 1px); }
+  .shrink .top { position: fixed; left: 0; right: 0; margin: 0; }
+  /* Folded, the band's margin leaves 16px above the name; the name's own top margin goes to 0, so the two never fold into a larger one */
+  .shrink .strip { margin-bottom: calc(22px - 6px * var(--p)); }
+  .shrink .strip img { height: calc(var(--img) - (var(--img) - 36px) * var(--p)); object-position: 50% calc(50% + 7% * var(--p)); }
+  .shrink h1 { font-size: calc(25px - 9.35px * var(--p)); margin-top: calc(14px * (1 - var(--p))); margin-bottom: calc(6px + 2px * var(--p)); }
+  .shrink header .toggle { top: calc(4px - 10.4px * var(--p)); }
+  .shrink .bio { display: flex; flex-direction: column; justify-content: flex-end; clip-path: inset(0 -4px -4px -4px); height: calc(var(--bio) * (1 - var(--p))); opacity: calc(1 - 1.4 * var(--p)); }
+  .shrink .bio > :last-child { margin-bottom: 0; }
+  .shrink hr { margin: calc(16px * (1 - var(--p))) 0; }
+}
+/* Touch screens: the small icons and links take taps from a wider area than they draw, without moving */
+@media (pointer: coarse) {
+  .toggle button, .links a, .go a, td.l a { position: relative; }
+  .toggle button::after, .links a::after, .grp::after, .go a::after, td.l a::after { content: ""; position: absolute; inset: -6px; }
+  .links .ico::after { inset: -9px -6px; }
+  .links a:not(.ico)::after { inset: -8px -6px; }
+  .grp::after { inset: -8px -10px; }
+  .go a::after, td.l a::after { inset: -6px -3px; }
+  .go { row-gap: 12px; }
+}
+</style>
+<!-- Without scripts, a click on a row's name opens its summary through the address's #<slug> -->
+<noscript><style>tbody tr.item:target + tr.more[hidden] { display: table-row; } @media (max-width: 1023px) { tbody tr.item:target + tr.more[hidden] { display: block; } }</style></noscript>
+</head>
+<body>
+
+<div class="wrap">
+<div class="page">
+<div class="top">
+<aside class="strip" aria-label="Picture"><span class="pic"><picture><source media="(max-width: 600px)" srcset="img/flow-phone.jpg" width="1110" height="258"><img src="img/flow-strip.jpg" width="1110" height="370" loading="lazy" alt="Short dashes laid along a flowing field: level through the middle, upright at the top right, curling into a swirl at the bottom left"></picture></span></aside>
+<header>
+  <span class="toggle"><button type="button" class="to-dark" aria-label="Switch to dark theme"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 12.6A6.8 6.8 0 0 1 7.4 4a6.8 6.8 0 1 0 8.6 8.6z"/></svg></button><button type="button" class="to-light" aria-label="Switch to light theme"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.5v2.5M10 16v2.5M1.5 10H4M16 10h2.5M4 4l1.8 1.8M14.2 14.2 16 16M4 16l1.8-1.8M14.2 5.8 16 4"/></svg></button></span>
+  <h1>Tomás Ravalli</h1>
+  <div class="bio">
+  <p class="role">Product Data Scientist <svg class="pin" viewBox="0 0 12 18" aria-hidden="true"><path class="needle" d="M6 10.5V17.2"/><circle class="head" cx="6" cy="5.5" r="4.6"/><circle class="shine" cx="4.4" cy="3.9" r="1.3"/></svg> Barcelona, Spain</p>
+  <p class="intro">I work with PMs, designers and engineers to steer roadmaps and grow products with data. <br>Fluent in UX design and systems thinking.</p>
+  <p class="links"><a target="_blank" rel="noopener" class="ico" href="https://www.linkedin.com/in/0trm" title="LinkedIn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></svg><span class="vh">LinkedIn</span></a><a target="_blank" rel="noopener" class="ico" href="https://github.com/0trm" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg><span class="vh">GitHub</span></a><span class="sep" aria-hidden="true"></span><a target="_blank" rel="noopener" href="mailto:hello@0trm.dev">hello@0trm.dev</a></p>
+  </div>
+</header>
+
+<hr>
+</div>
+
+<main>
+<table>
+  <colgroup><col class="n"><col class="t"><col class="k"><col class="w"><col class="l"></colgroup>
+  <thead>
+    <tr><th scope="col">Year</th><th scope="col">Name</th><th scope="col">Where</th><th scope="col">What</th><th scope="col">Links</th></tr>
+  </thead>
+  <tbody id="work">
+    <tr><th scope="rowgroup" colspan="5">Work<button type="button" class="grp" data-group="Work" aria-expanded="false" aria-label="Expand all in Work" title="Expand all"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="unfold"><path d="M6 7.5 10 3.5l4 4M6 12.5l4 4 4-4"/></g><g class="fold"><path d="M6 3.5l4 4 4-4M6 16.5l4-4 4 4"/></g></svg></button></th></tr>
+    <tr class="item" id="click-forecast">
+      <td class="n">2026</td>
+      <td class="t"><a href="#click-forecast" aria-expanded="false" aria-controls="s-click-forecast"><span class="chev" aria-hidden="true"></span>Click forecast</a></td>
+      <td class="k">startup</td>
+      <td class="w">Predicts a sponsored listing's clicks: 15% error vs a rule's 23%.</td>
+      <td class="l"></td>
+    </tr>
+    <tr class="more" id="s-click-forecast" hidden><td class="n"></td><td colspan="4"><div class="sum"><p>An online agency directory sells sponsors a monthly package of clicks, and sales places their cards by hand, with no number for what a position will send. I built a forecast that gives one: for every page and position, the clicks in the next 28 days, with a range. A rule, the page's recent clicks times the position's usual share, went live first. On five validation weeks, boosted trees, many small decision trees, missed busy slots by 2.90 clicks to the rule's 4.04. On the first untouched test window, after clicks halved in late October, the gap shrank to 0.46, with an interval that includes no gain. A newer read puts the forecast's error at 15%, against the rule's 23%.</p></div></td></tr>
+    <tr class="item" id="agency-finder">
+      <td class="n">2026</td>
+      <td class="t"><a href="#agency-finder" aria-expanded="false" aria-controls="s-agency-finder"><span class="chev" aria-hidden="true"></span>LLM agency finder</a></td>
+      <td class="k">startup</td>
+      <td class="w">Describe your project, get matching agencies: none made up.</td>
+      <td class="l"></td>
+    </tr>
+    <tr class="more" id="s-agency-finder" hidden><td class="n"></td><td colspan="4"><div class="sum"><p>An online agency directory wanted visitors to describe a project in one sentence and get agencies back. A first prototype had a language model answer from memory and, on 300 real requests, linked 41 agencies the directory does not list. In the finder I built, the model only turns the visitor's words into a structured search over the live catalog, joined by a search by meaning (vector search), and code builds every card, only for agencies a search returned, so it cannot invent one. Its filters-only first version put 93% of its picks in the right service and place, on the 300 requests it was tuned on. The finder won its A/B test on the live site (p&lt;0.05).</p></div></td></tr>
+    <tr class="item" id="value-based-bidding">
+      <td class="n">2024</td>
+      <td class="t"><a href="#value-based-bidding" aria-expanded="false" aria-controls="s-value-based-bidding"><span class="chev" aria-hidden="true"></span>Value-based bidding</a></td>
+      <td class="k">food company</td>
+      <td class="w">Ads bid on a model's values, not hand-set ones: +16% conversions.</td>
+      <td class="l"><a target="_blank" rel="noopener" href="/articles/value-based-bidding/" aria-label="Read the case study: Value-Based Bidding at a Global Food Company">case study</a></td>
+    </tr>
+    <tr class="more" id="s-value-based-bidding" hidden><td class="n"></td><td colspan="4"><div class="sum"><p>Google's ad platforms can bid by value: more for a visitor whose actions are worth more. A global food company's brand teams set those values by hand: at one brand, 13 for a newsletter sign-up and 1 for half a minute on a page. From the company's side, with WPP and Google Cloud, I built an XGBoost classifier that predicts how likely a visitor taking an action is to reach a goal, such as signing up; that probability becomes the action's value, refreshed quarterly. In a geo-experiment for one brand in the UK, regions where campaigns bid on the model's values got 16% more conversions than regions where they did not. One experiment in one market gives one number.</p><p class="go"><a class="full" target="_blank" rel="noopener" href="/articles/value-based-bidding/" aria-label="Read the case study: Value-Based Bidding at a Global Food Company"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11.5 2.5V6H15M7.5 10h5M7.5 13h5"/></svg>Read the case study</a></p></div></td></tr>
+    <tr class="item" id="dynamic-pricing">
+      <td class="n">2023</td>
+      <td class="t"><a href="#dynamic-pricing" aria-expanded="false" aria-controls="s-dynamic-pricing"><span class="chev" aria-hidden="true"></span>Dynamic pricing with <abbr title="human in the loop">HITL</abbr></a></td>
+      <td class="k">football club</td>
+      <td class="w">Analysts approved 86% of daily prices; +6% revenue per match.</td>
+      <td class="l"><a target="_blank" rel="noopener" href="/papers/dynamic-pricing.pdf" aria-label="Read the case study (PDF): Human-in-the-Loop Dynamic Pricing for Football Tickets" title="PDF">case study</a> · <a target="_blank" rel="noopener" href="https://github.com/0trm/dynamic-pricing" aria-label="See the code: Human-in-the-Loop Dynamic Pricing for Football Tickets">code</a></td>
+    </tr>
+    <tr class="more" id="s-dynamic-pricing" hidden><td class="n"></td><td colspan="4"><div class="sum"><p>Most football clubs price tickets once before the season and revise them by hand, so a derby sells out in minutes while a cup game leaves seats empty. This engine proposes a price for every match and stadium zone each day, and a club analyst approves or changes it: a human in the loop (HITL). It forecasts sales at each price and keeps the one that earns most, trying only prices the zone has sold at: beyond them the model predicts flat sales. At a European club in 2023, zones the engine priced earned 6% more per match and sold 4% more seats than zones left on the fixed price list, on the club's confidential data.</p><p class="go"><a class="full" target="_blank" rel="noopener" href="/papers/dynamic-pricing.pdf" aria-label="Read the case study (PDF): Human-in-the-Loop Dynamic Pricing for Football Tickets"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11.5 2.5V6H15M7.5 10h5M7.5 13h5"/></svg>Read the case study (PDF)</a><span class="also narrow">Also: <a target="_blank" rel="noopener" href="https://github.com/0trm/dynamic-pricing" aria-label="See the code: Human-in-the-Loop Dynamic Pricing for Football Tickets">code</a></span></p></div></td></tr>
+    <tr class="item" id="experimentation">
+      <td class="n">2023</td>
+      <td class="t"><a href="#experimentation" aria-expanded="false" aria-controls="s-experimentation"><span class="chev" aria-hidden="true"></span>Experimentation program</a></td>
+      <td class="k">football club</td>
+      <td class="w">300+ A/B tests: 15% won, 65% taught something; ~€1M a year.</td>
+      <td class="l"><a target="_blank" rel="noopener" href="https://0trm.dev/data-science-at-camp-nou/#2-experimentation" aria-label="Read the essay: Data Science at Camp Nou">essay</a></td>
+    </tr>
+    <tr class="more" id="s-experimentation" hidden><td class="n"></td><td colspan="4"><div class="sum"><p>From 2017 to 2023 I ran the experimentation program of FC Barcelona's ticketing team, inside a product team with product managers, developers and designers. Each test went through four steps: a hypothesis, a pre-test analysis that sized it, the live test, and a post-test read against metrics fixed before launch. Of 300+ A/B tests, 15% won and 65% taught the team something (a learning rate). Winning lifts, summed and annualized, come to about €1M a year, an estimate that runs high: the tests that win are partly the ones whose lift came out high by chance, the winner's curse.</p><p class="go"><a class="full" target="_blank" rel="noopener" href="https://0trm.dev/data-science-at-camp-nou/#2-experimentation" aria-label="Read the essay: Data Science at Camp Nou"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11.5 2.5V6H15M7.5 10h5M7.5 13h5"/></svg>Read the essay</a></p></div></td></tr>
+    <tr class="item" id="camp-nou">
+      <td class="n">2022</td>
+      <td class="t"><a href="#camp-nou" aria-expanded="false" aria-controls="s-camp-nou"><span class="chev" aria-hidden="true"></span>Data Science at Camp Nou</a></td>
+      <td class="k">football club</td>
+      <td class="w">How a small team did data science for the club's ticketing.</td>
+      <td class="l"><a target="_blank" rel="noopener" href="https://0trm.dev/data-science-at-camp-nou/" aria-label="Read the essay: Data Science at Camp Nou">essay</a> · <a target="_blank" rel="noopener" href="https://github.com/0trm/data-science-at-camp-nou" aria-label="See the code: Data Science at Camp Nou">code</a></td>
+    </tr>
+    <tr class="more" id="s-camp-nou" hidden><td class="n"></td><td colspan="4"><div class="sum"><p>A December 2022 essay on five years of data science in FC Barcelona's ticketing team, which sold match tickets for Camp Nou, then a 99,354-seat stadium. Its data scientists and analysts sit in a small team with product managers, developers and designers, so they start from the business question, not the data, and lean on local agencies that know the market. Success is product metrics and test results, plus whether people use and trust a model, which the essay calls hard to quantify. The work comes out in three forms, analytics, experimentation and predictive modeling, each with its own workflow and an example from the ticket site.</p><p class="go"><a class="full" target="_blank" rel="noopener" href="https://0trm.dev/data-science-at-camp-nou/" aria-label="Read the essay: Data Science at Camp Nou"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11.5 2.5V6H15M7.5 10h5M7.5 13h5"/></svg>Read the essay</a><span class="also wide">Also: <a href="#smartbooking">SmartBooking</a></span><span class="also narrow">Also: <a target="_blank" rel="noopener" href="https://github.com/0trm/data-science-at-camp-nou" aria-label="See the code: Data Science at Camp Nou">code</a> · <a href="#smartbooking">SmartBooking</a></span></p></div></td></tr>
+    <tr class="item" id="video-recommender">
+      <td class="n">2022</td>
+      <td class="t"><a href="#video-recommender" aria-expanded="false" aria-controls="s-video-recommender"><span class="chev" aria-hidden="true"></span>Video recommender</a></td>
+      <td class="k">football club</td>
+      <td class="w">Picks the app's videos: +14% watch time, +9% views a session.</td>
+      <td class="l"><a target="_blank" rel="noopener" href="/papers/video-recommender.pdf" aria-label="Read the case study (PDF): A Two-Stage Video Recommender for FC Barcelona&#x27;s App" title="PDF">case study</a></td>
+    </tr>
+    <tr class="more" id="s-video-recommender" hidden><td class="n"></td><td colspan="4"><div class="sum"><p>A recommender for the highlights, interviews and behind-the-scenes videos in FC Barcelona's app. In early 2021 the app ran Amazon Personalize, a ready-made recommender service, and 30% of the views it drove lasted past 30% of the video. In 2022 I led a club team that added a second stage: a LightGBM ranker, a tree model, reorders Personalize's top 200 plus popular and fresh videos from the last 48 hours by content, freshness and match-day context. New fans get what is popular in their country. In a three-week A/B test on half the app's users, average watch time rose 14% over Personalize alone and views per session 9%. The club allows relative figures only; these are point estimates.</p><p class="go"><a class="full" target="_blank" rel="noopener" href="/papers/video-recommender.pdf" aria-label="Read the case study (PDF): A Two-Stage Video Recommender for FC Barcelona&#x27;s App"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11.5 2.5V6H15M7.5 10h5M7.5 13h5"/></svg>Read the case study (PDF)</a></p></div></td></tr>
+    <tr class="item" id="smartbooking">
+      <td class="n">2018</td>
+      <td class="t"><a href="#smartbooking" aria-expanded="false" aria-controls="s-smartbooking"><span class="chev" aria-hidden="true"></span>SmartBooking</a></td>
+      <td class="k">football club</td>
+      <td class="w">Sells freed seats by area: +10% ticket sales a season.</td>
+      <td class="l"><a target="_blank" rel="noopener" href="https://0trm.dev/data-science-at-camp-nou/#practical-example-smartbooking" aria-label="Read the essay: Data Science at Camp Nou">essay</a> · <a target="_blank" rel="noopener" href="https://www.fcbarcelona.com/en/news/981315/fc-barcelona-promotes-an-intelligent-ticket-sales-model" title="Club announcement, January 2019">news</a></td>
+    </tr>
+    <tr class="more" id="s-smartbooking" hidden><td class="n"></td><td colspan="4"><div class="sum"><p>FC Barcelona's members owned about 85% of Camp Nou's seats and gave back the matches they skipped, but about 40% of those seats came back in the last 72 hours, too late to sell. Since 2018/19, fans buy an area instead of a seat: a model forecasts how many seats each area will free up at 72, 48, 24 and 0 hours before kick-off, and the club assigns seats a few days before the match. I worked on it from the club's side with an outside ML firm. Ticket sales rose 10% per season and the average ticket was worth 40% more. Its forecasts were 85% accurate, against 65% for domain experts, by a measure the essay does not define.</p><p class="go"><a class="full" target="_blank" rel="noopener" href="https://0trm.dev/data-science-at-camp-nou/#practical-example-smartbooking" aria-label="Read the essay: Data Science at Camp Nou"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11.5 2.5V6H15M7.5 10h5M7.5 13h5"/></svg>Read the essay</a><span class="also narrow">Also: <a target="_blank" rel="noopener" href="https://www.fcbarcelona.com/en/news/981315/fc-barcelona-promotes-an-intelligent-ticket-sales-model" title="Club announcement, January 2019">news</a></span></p></div></td></tr>
+  </tbody>
+  <tbody id="personal">
+    <tr><th scope="rowgroup" colspan="5">Personal<button type="button" class="grp" data-group="Personal" aria-expanded="false" aria-label="Expand all in Personal" title="Expand all"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="unfold"><path d="M6 7.5 10 3.5l4 4M6 12.5l4 4 4-4"/></g><g class="fold"><path d="M6 3.5l4 4 4-4M6 16.5l4-4 4 4"/></g></svg></button></th></tr>
+    <tr class="item" id="gallop">
+      <td class="n">2026</td>
+      <td class="t"><a href="#gallop" aria-expanded="false" aria-controls="s-gallop"><span class="chev" aria-hidden="true"></span>gallop</a></td>
+      <td class="k">side project</td>
+      <td class="w">Skills that make an agent think like a product data scientist.</td>
+      <td class="l"><a target="_blank" rel="noopener" href="https://0trm.dev/gallop/" aria-label="Visit the site: gallop">site</a> · <a target="_blank" rel="noopener" href="https://github.com/0trm/gallop" aria-label="See the code: gallop">code</a></td>
+    </tr>
+    <tr class="more" id="s-gallop" hidden><td class="n"></td><td colspan="4"><div class="sum"><p>gallop is a set of skills that make a coding agent think like a product data scientist. Each finished question files a record with the effect it found, so the next test is sized from past results rather than a wish. It is Markdown only, runs no code, and has no eval yet. Every question passes routing before any query runs, and many stop there; the rest go to describing what happened, testing what caused it, or predicting what comes next. Its operating layer, <a target="_blank" rel="noopener" href="https://0trm.dev/gallop/loop/">the analytics loop</a>, began at a startup where one person ran all analytics with agents: each request is triaged, a second agent re-derives every number, and each report adds a finding the next triage reads.</p><p class="go"><a class="full" target="_blank" rel="noopener" href="https://0trm.dev/gallop/" aria-label="Visit the site: gallop"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.4 2.3 2.4 12.7 0 15M10 2.5c-2.4 2.3-2.4 12.7 0 15"/></svg>Visit the site</a><span class="also narrow">Also: <a target="_blank" rel="noopener" href="https://github.com/0trm/gallop" aria-label="See the code: gallop">code</a></span></p></div></td></tr>
+    <tr class="item" id="maldini">
+      <td class="n">2026</td>
+      <td class="t"><a href="#maldini" aria-expanded="false" aria-controls="s-maldini"><span class="chev" aria-hidden="true"></span>Maldini</a></td>
+      <td class="k">side project</td>
+      <td class="w">A football pundit's 1,500 forecasts score a Brier of 0.19.</td>
+      <td class="l"><a target="_blank" rel="noopener" href="https://0trm.dev/maldini/" aria-label="Visit the site: Maldini">site</a> · <a target="_blank" rel="noopener" href="https://github.com/0trm/maldini" aria-label="See the code: Maldini">code</a></td>
+    </tr>
+    <tr class="more" id="s-maldini" hidden><td class="n"></td><td colspan="4"><div class="sum"><p>Julio Maldonado, Maldini, one of Spain's best-known football journalists, puts percentages on upcoming matches every week on YouTube. This project scored all 1,500 of his predictions from late 2022 to mid-2026 with a Brier score, how far the percentages were from what happened: 0 is perfect, and guessing a third each scores 0.222. A language model pulls the predictions out of the transcripts; results come from a sports database. He averages 0.1916: 14% under a third each.</p><p class="go"><a class="full" target="_blank" rel="noopener" href="https://0trm.dev/maldini/" aria-label="Visit the site: Maldini"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.4 2.3 2.4 12.7 0 15M10 2.5c-2.4 2.3-2.4 12.7 0 15"/></svg>Visit the site</a><span class="also narrow">Also: <a target="_blank" rel="noopener" href="https://github.com/0trm/maldini" aria-label="See the code: Maldini">code</a></span></p></div></td></tr>
+    <tr class="item" id="portico">
+      <td class="n">2026</td>
+      <td class="t"><a href="#portico" aria-expanded="false" aria-controls="s-portico"><span class="chev" aria-hidden="true"></span>portico</a></td>
+      <td class="k">side project</td>
+      <td class="w">Draws any text as a three-layer portico in the terminal.</td>
+      <td class="l"><a target="_blank" rel="noopener" href="https://github.com/0trm/portico" aria-label="See the code: portico">code</a> · <a target="_blank" rel="noopener" href="https://pypi.org/project/portico-cli/">pypi</a></td>
+    </tr>
+    <tr class="more" id="s-portico" hidden><td class="n"></td><td colspan="4"><div class="sum"><p>portico reads any text, file, web page or code repository and draws it as a portico: the one idea that ties it together on the roof, the main parts as pillars, and what they rest on as the base. A language model picks the layers; a renderer that never calls the model draws them. When a text has no such shape, a poem or a flat list, portico refuses rather than force one. Given the Wikipedia article on the Transformer, it put Attention Is All You Need on the roof.</p><p class="go"><a class="full" target="_blank" rel="noopener" href="https://github.com/0trm/portico" aria-label="See the code: portico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5.5 2.5 10 7 14.5M13 5.5l4.5 4.5-4.5 4.5"/></svg>See the code</a><span class="also narrow">Try it: <a target="_blank" rel="noopener" href="https://pypi.org/project/portico-cli/">pypi</a></span></p></div></td></tr>
+    <tr class="item" id="great-data-analysis">
+      <td class="n">2025</td>
+      <td class="t"><a href="#great-data-analysis" aria-expanded="false" aria-controls="s-great-data-analysis"><span class="chev" aria-hidden="true"></span>Great Data Analysis</a></td>
+      <td class="k">side project</td>
+      <td class="w">The habits of careful data analysts, re-versioned for agents.</td>
+      <td class="l"><a target="_blank" rel="noopener" href="https://0trm.dev/great-data-analysis/" aria-label="Visit the site: Great Data Analysis">site</a> · <a target="_blank" rel="noopener" href="https://github.com/0trm/great-data-analysis" aria-label="See the code: Great Data Analysis">code</a></td>
+    </tr>
+    <tr class="more" id="s-great-data-analysis" hidden><td class="n"></td><td colspan="4"><div class="sum"><p>Great Data Analysis, first written in 2025, rewrites Patrick Riley's guide to the habits of careful analysts at Google (2016, last updated 2019) for a time when agents do much of the work. An agent now writes the query and hands back a conclusion in seconds: producing an analysis is almost free, and a wrong answer looks exactly like a right one. The guide keeps Riley's core, shortened, and adds a section on delegating, whose main rule is to write down what the data means. Anthropic reports its own analytics agent at 21% accuracy without documented context, 95% with it, and 65% after a month without upkeep.</p><p class="go"><a class="full" target="_blank" rel="noopener" href="https://0trm.dev/great-data-analysis/" aria-label="Visit the site: Great Data Analysis"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.4 2.3 2.4 12.7 0 15M10 2.5c-2.4 2.3-2.4 12.7 0 15"/></svg>Visit the site</a><span class="also wide">Based on: <a target="_blank" rel="noopener" href="https://developers.google.com/machine-learning/guides/good-data-analysis">Good Data Analysis</a> by Patrick Riley (2019)</span><span class="also narrow">Also: <a target="_blank" rel="noopener" href="https://github.com/0trm/great-data-analysis" aria-label="See the code: Great Data Analysis">code</a> · Based on: <a target="_blank" rel="noopener" href="https://developers.google.com/machine-learning/guides/good-data-analysis">Good Data Analysis</a> by Patrick Riley (2019)</span></p></div></td></tr>
+    <tr class="item" id="mllc">
+      <td class="n">2025</td>
+      <td class="t"><a href="#mllc" aria-expanded="false" aria-controls="s-mllc"><span class="chev" aria-hidden="true"></span><abbr title="ML Life Cycle">MLLC</abbr></a></td>
+      <td class="k">side project</td>
+      <td class="w">Notes on designing, building and running ML systems.</td>
+      <td class="l"><a target="_blank" rel="noopener" href="https://0trm.dev/mllc/" aria-label="Visit the site: Machine Learning Life Cycle">site</a> · <a target="_blank" rel="noopener" href="https://github.com/0trm/mllc" aria-label="See the code: Machine Learning Life Cycle">code</a></td>
+    </tr>
+    <tr class="more" id="s-mllc" hidden><td class="n"></td><td colspan="4"><div class="sum"><p>The ML Life Cycle is a set of study notes from 2025, republished in 2026, on building machine learning systems from start to finish, compiled from Andrew Ng's MLOps course, Google's Rules of Machine Learning, Eugene Yan's essays and other sources. Its premise: most of a real system is engineering and data, not algorithms, and shipping a model the first time is only about halfway. Two case studies from those sources, speech recognition and factory defect inspection, each follow one system through the three stages: design, development and deployment.</p><p class="go"><a class="full" target="_blank" rel="noopener" href="https://0trm.dev/mllc/" aria-label="Visit the site: Machine Learning Life Cycle"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.4 2.3 2.4 12.7 0 15M10 2.5c-2.4 2.3-2.4 12.7 0 15"/></svg>Visit the site</a><span class="also narrow">Also: <a target="_blank" rel="noopener" href="https://github.com/0trm/mllc" aria-label="See the code: Machine Learning Life Cycle">code</a></span></p></div></td></tr>
+  </tbody>
+</table>
+</main>
+<footer><p>If you are an agent, read <a target="_blank" rel="noopener" href="/llms.txt">/llms.txt</a></p><p>© 2026 0trm</p></footer>
+
+</div>
+<aside class="side" aria-label="Picture">
+  <span class="pic"><img src="img/flow-full.jpg" width="576" height="576" loading="lazy" alt="Short dashes laid along a flowing field: level through the middle, upright at the top right, curling into a swirl at the bottom left"></span>
+  <p class="caption">a flow field</p>
+</aside>
+</div>
+
+<script>
+(function () {
+  // The choice is remembered across 0trm.dev; until then the page is dark
+  var root = document.documentElement, mq = matchMedia("(prefers-color-scheme: dark)");
+  document.querySelectorAll(".toggle button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var next = (root.dataset.theme || (mq.matches ? "dark" : "light")) === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("0trm-theme", next); } catch (e) {}
+    });
+  });
+})();
+</script>
+<script>
+(function () {
+  // Phones held upright: the picture, header and rule are fixed at the top and fold as the page scrolls, down to the
+  // picture's band and the name; a link to a row stops below them. Measured again only when the width changes, not
+  // when a phone's toolbar shows or hides
+  var root = document.documentElement, top = document.querySelector(".top"), page = document.querySelector(".page"), main = document.querySelector("main"), bio = document.querySelector(".bio"), img = document.querySelector(".strip img"), mq = matchMedia("(max-width: 600px)"), still = matchMedia("(prefers-reduced-motion: reduce)"), run = 1, w = 0;
+  function measure() {
+    if (innerWidth === w) return;
+    w = innerWidth;
+    root.classList.remove("shrink");
+    root.style.scrollPaddingTop = "";
+    if (!mq.matches) return;
+    var h = main.getBoundingClientRect().top - page.getBoundingClientRect().top;
+    root.style.setProperty("--h", h + "px");
+    root.style.setProperty("--img", img.offsetHeight + "px");
+    root.style.setProperty("--bio", bio.offsetHeight + "px");
+    root.style.setProperty("--p", 1);
+    root.classList.add("shrink");
+    var folded = top.offsetHeight;
+    run = h - folded;
+    root.style.setProperty("--run", run + "px");
+    root.style.scrollPaddingTop = folded + 8 + "px";
+    update();
+  }
+  // --p runs from 0 to 1 over the scroll that takes the block from full to folded, so its bottom edge rides the table's
+  // top; with reduced motion the block folds at once, at the end of that scroll
+  function update() {
+    if (!root.classList.contains("shrink")) return;
+    var p = Math.min(1, Math.max(0, scrollY / run));
+    root.style.setProperty("--p", still.matches ? Math.floor(p) : p);
+  }
+  // A link in the folded block that a keyboard or screen reader reaches brings the page back to the top, where it shows
+  bio.addEventListener("focusin", function (e) { if (scrollY > 0 && e.target.matches(":focus-visible")) scrollTo(0, 0); });
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", measure);
+  measure();
+})();
+</script>
+<script>
+(function () {
+  // The picture's dashes (img/flow.json, written by tools/build_flow.py), drawn on a canvas over each copy of the picture
+  // in the page's ink. Each dash glides 24px downstream, beside the table every 2 seconds in the light theme and every
+  // 3 in the dark one, and every 3 in the band across the top, or every 2 on phones in the light theme, as two copies
+  // half a cycle apart: as one fades out downstream the other fades in upstream, and their shades always add up to one
+  // dash. With reduced motion they stay still; if the data can't load, the picture shows instead
+  var root = document.documentElement, still = matchMedia("(prefers-reduced-motion: reduce)"), night = matchMedia("(prefers-color-scheme: dark)"), small = matchMedia("(max-width: 600px)");
+  // Each copy's crop of the 1200 x 1500 original, as in tools/build_flow.py; on phones the band has its own, lower one,
+  // and its own pace in the light theme
+  var pics = [
+    { img: document.querySelector(".strip img"), x: 46, y: 700, w: 1110, h: 370, phone: { x: 48, y: 962, w: 1110, h: 258, light: 2 }, strip: true, light: 3, dark: 3 },
+    { img: document.querySelector(".side img"), x: 46, y: 199, w: 1112, h: 1112, light: 2, dark: 3 }
+  ];
+  root.classList.add("ink");
+  fetch("img/flow.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(start).catch(function () { root.classList.remove("ink"); });
+  function start(D) {
+    pics.forEach(function (p) {
+      p.c = document.createElement("canvas");
+      p.c.className = "field";
+      p.c.setAttribute("role", "img");
+      p.c.setAttribute("aria-label", p.img.alt);
+      p.img.closest(".pic").append(p.c);
+      // A click on the picture pauses its dashes, and another starts them again
+      p.c.style.cursor = "pointer";
+      p.c.title = "Click to pause";
+      p.c.addEventListener("click", function () { paused = !paused; });
+      p.ctx = p.c.getContext("2d");
+      // [x, y, cos, sin, length, phase] for the dashes in this crop (or the phones' one), with a margin for those it cuts
+      var crops = [p].concat(p.phone || []);
+      p.d = D.filter(function (d) { return crops.some(function (q) { return d[0] > q.x - 30 && d[0] < q.x + q.w + 30 && d[1] > q.y - 30 && d[1] < q.y + q.h + 30; }); })
+        .map(function (d) { return [d[0], d[1], Math.cos(d[2]), Math.sin(d[2]), d[3], d[4]]; });
+      p.key = "";
+    });
+    var last = -1e9, paused = false;
+    function frame(now) {
+      requestAnimationFrame(frame);
+      // 30 frames a second is plenty for a glide of 12px a second at most
+      if (now - last < 30) return;
+      last = now;
+      var moves = !still.matches && !paused, t = now / 1000, ink = getComputedStyle(root).getPropertyValue("--text").trim(), dpr = devicePixelRatio || 1;
+      // On phones the band follows the picture's object-position as the top block folds
+      var fold = root.classList.contains("shrink") ? parseFloat(root.style.getPropertyValue("--p")) || 0 : 0;
+      // The theme the page shows: the one picked with its button, else dark
+      var dark = root.dataset.theme ? root.dataset.theme === "dark" : night.matches;
+      pics.forEach(function (p) {
+        var q = p.phone && small.matches ? p.phone : p;
+        draw(p, moves, t / (dark ? q.dark || p.dark : q.light || p.light), ink, dpr, fold);
+      });
+    }
+    requestAnimationFrame(frame);
+  }
+  // cycle counts the glides so far: time over the seconds each takes
+  function draw(p, moves, cycle, ink, dpr, fold) {
+    var w = p.img.offsetWidth, h = p.img.offsetHeight;
+    if (!w || !h) return;
+    // Scrolled out of the window, a copy is not drawn
+    var box = p.c.getBoundingClientRect();
+    if (box.bottom < 0 || box.top > innerHeight) return;
+    var q = p.phone && small.matches ? p.phone : p, py = p.strip ? .5 + .07 * fold : .5, key = [w, h, ink, py, dpr, moves, q.y].join();
+    // Still, a copy is drawn again only when its size, ink or crop changes
+    if (!moves && key === p.key) return;
+    p.key = key;
+    if (p.c.width !== Math.round(w * dpr) || p.c.height !== Math.round(h * dpr)) {
+      p.c.width = Math.round(w * dpr);
+      p.c.height = Math.round(h * dpr);
+    }
+    // The crop covers the copy's box, as object-fit: cover does
+    var ctx = p.ctx, s = Math.max(w / q.w, h / q.h), ox = (w - q.w * s) / 2, oy = (h - q.h * s) * py, n = p.d.length;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = Math.max(.9, 2.2 * s);
+    // Moving, each dash is drawn twice, in six passes, one per shade; still, once
+    for (var b = moves ? 1 : 6; b <= 6; b++) {
+      ctx.globalAlpha = b / 6;
+      ctx.beginPath();
+      for (var j = 0; j < (moves ? 2 * n : n); j++) {
+        var d = p.d[j % n], X = ox + (d[0] - q.x) * s, Y = oy + (d[1] - q.y) * s;
+        if (X < -20 || X > w + 20 || Y < -20 || Y > h + 20) continue;
+        if (moves) {
+          var f = (cycle + d[5] + (j < n ? 0 : .5)) % 1, sf = Math.sin(Math.PI * f);
+          if (Math.round(6 * sf * sf) !== b) continue;
+          X += d[2] * (f - .5) * 24 * s;
+          Y += d[3] * (f - .5) * 24 * s;
+        }
+        var c = d[2] * d[4] / 2 * s, sn = d[3] * d[4] / 2 * s;
+        ctx.moveTo(X - c, Y - sn);
+        ctx.lineTo(X + c, Y + sn);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+})();
+</script>
+<script>
+(function () {
+  // A row opens its summary in the row beneath it; the address keeps #<slug>, so an open row can be shared
+  var groups = document.querySelectorAll(".grp");
+  function set(tr, open) {
+    tr.classList.toggle("open", open);
+    tr.nextElementSibling.hidden = !open;
+    tr.querySelector("td.t a").setAttribute("aria-expanded", open);
+    refresh();
+  }
+  // Each section bar's icon opens every row in its section, or closes them all once they are all open
+  function rows(b) { return Array.prototype.slice.call(b.closest("tbody").querySelectorAll("tr.item")); }
+  function allOpen(b) { return rows(b).every(function (tr) { return tr.classList.contains("open"); }); }
+  function refresh() {
+    groups.forEach(function (b) {
+      var all = allOpen(b);
+      b.setAttribute("aria-expanded", all);
+      b.setAttribute("aria-label", (all ? "Collapse all in " : "Expand all in ") + b.dataset.group);
+      b.title = all ? "Collapse all" : "Expand all";
+    });
+  }
+  groups.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var open = !allOpen(b);
+      rows(b).forEach(function (tr) { set(tr, open); });
+      history.replaceState(null, "", location.pathname + location.search);
+    });
+  });
+  document.querySelectorAll("tr.item").forEach(function (tr) {
+    // Space opens a row too, as it does any button, and does not scroll the page
+    tr.querySelector("td.t a").addEventListener("keydown", function (e) { if (e.key === " ") { e.preventDefault(); this.click(); } });
+    tr.addEventListener("click", function (e) {
+      // A link in the Links cell opens where it goes and leaves the row as it is
+      if (e.target.closest("td.l a")) return;
+      e.preventDefault();
+      var open = !tr.classList.contains("open");
+      set(tr, open);
+      history.replaceState(null, "", open ? "#" + tr.id : location.pathname + location.search);
+      // Opening a row is a GoatCounter event, open/ and its slug; count.js loads only on 0trm.dev
+      if (open && window.goatcounter && goatcounter.count) goatcounter.count({ event: true, path: "open/" + tr.id, title: tr.querySelector("td.n").textContent + " " + tr.querySelector("td.t a").textContent });
+    });
+  });
+  // An address ending in #<slug>, or a summary's link to another row, opens that row
+  function fromHash() {
+    var tr = location.hash && document.getElementById(location.hash.slice(1));
+    if (tr && tr.classList.contains("item")) set(tr, true);
+  }
+  addEventListener("hashchange", fromHash);
+  fromHash();
+})();
+</script>
+<script>
+(function () {
+  // Visits are counted by GoatCounter, which sets no cookies; only on 0trm.dev, so previews on this Mac or the Wi-Fi load nothing
+  if (location.hostname !== "0trm.dev") return;
+  var gc = document.createElement("script");
+  gc.async = true;
+  gc.src = "https://gc.zgo.at/count.js";
+  gc.dataset.goatcounter = "https://0trm.goatcounter.com/count";
+  document.body.appendChild(gc);
+  // A link click is an event, out/ and where it goes; opening a row is counted by the rows' script, as open/ and its slug
+  function count(e) {
+    var a = e.target.closest("a[href]");
+    // A middle click opens a tab too; a right click, a blocked count.js or a link within this page counts nothing
+    if (!a || e.button > 1 || a.getAttribute("href").charAt(0) === "#" || !window.goatcounter || !goatcounter.count) return;
+    // Named by its aria-label when it has one, so a full-version link reads "Read the case study (PDF): <its title>"
+    goatcounter.count({ event: true, path: "out/" + a.href.replace(/^https?:\/\/|\/$/g, ""), title: a.getAttribute("aria-label") || a.textContent });
+  }
+  document.addEventListener("click", count);
+  document.addEventListener("auxclick", count);
+})();
+</script>
+</body>
+</html>
