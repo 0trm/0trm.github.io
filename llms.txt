@@ -1,0 +1,40 @@
+# Tomás Ravalli (0trm)
+
+> Product data scientist in Barcelona. I work with PMs, designers and engineers to steer roadmaps and grow products with data. Fluent in UX design and systems thinking.
+
+Each item below links to a short version in Markdown, followed by its context (where and when) and a one-line summary. The short version is one paragraph, under a minute to read, and usually ends with a link to the full version (case study, essay, code or site). On the home page it opens under the item's row, at an address such as https://0trm.dev/#gallop.
+
+Contact: [GitHub](https://github.com/0trm) · [LinkedIn](https://www.linkedin.com/in/0trm) · hello@0trm.dev
+
+## Work
+
+- [Click forecast](https://0trm.dev/short/click-forecast/index.md): 2026, startup. Predicts a sponsored listing's clicks: 15% error vs a rule's 23%.
+- [LLM agency finder](https://0trm.dev/short/agency-finder/index.md): 2026, startup. Describe project, get matching agencies: +12% clicks to agencies.
+- [Value-based bidding](https://0trm.dev/short/value-based-bidding/index.md): 2024, food company. Ads bid on a model's values, not hand-set ones: +16% conversions.
+- [Dynamic pricing with HITL (human in the loop)](https://0trm.dev/short/dynamic-pricing/index.md): 2023, football club. Analysts approved 86% of daily prices; +6% revenue per match.
+- [Data Science at Camp Nou](https://0trm.dev/short/camp-nou/index.md): 2022, football club. How a small team did data science for the club's ticketing.
+- [Video recommender](https://0trm.dev/short/video-recommender/index.md): 2022, football club. Picks the app's videos: +14% watch time, +9% views a session.
+- [SmartBooking](https://0trm.dev/short/smartbooking/index.md): 2018, football club. Sells freed seats by area: +10% ticket sales a season.
+- [Experimentation program](https://0trm.dev/short/experimentation/index.md): 2017, football club. 300+ A/B tests: 15% won, 65% taught something; ~€1M a year.
+
+## Personal
+
+- [gallop](https://0trm.dev/short/gallop/index.md): 2026. Skills that make an agent think like a product data scientist.
+- [Maldini](https://0trm.dev/short/maldini/index.md): 2026. A football pundit's 1,500 forecasts score a Brier of 0.19.
+- [portico](https://0trm.dev/short/portico/index.md): 2026. Draws any text as a three-layer portico in the terminal.
+- [Great Data Analysis](https://0trm.dev/short/great-data-analysis/index.md): 2025. The habits of careful data analysts, re-versioned for agents.
+- [MLLC (ML Life Cycle)](https://0trm.dev/short/mllc/index.md): 2025. Notes on designing, building and running ML systems.
+
+## Full versions
+
+The case studies, essays and sites the short versions point to, for reading or citing the source directly.
+
+- [Value-Based Bidding at a Global Food Company](https://0trm.dev/articles/value-based-bidding/): case study, web page.
+- [Human-in-the-Loop Dynamic Pricing for Football Tickets](https://0trm.dev/papers/dynamic-pricing.pdf): case study, PDF. Code: https://github.com/0trm/dynamic-pricing
+- [A Two-Stage Video Recommender for FC Barcelona's App](https://0trm.dev/papers/video-recommender.pdf): case study, PDF.
+- [Data Science at Camp Nou](https://0trm.dev/data-science-at-camp-nou/): essay, web page; also covers the experimentation program and SmartBooking. Code: https://github.com/0trm/data-science-at-camp-nou
+- [gallop](https://0trm.dev/gallop/): site. Code: https://github.com/0trm/gallop
+- [Maldini](https://0trm.dev/maldini/stats.html): site. Code: https://github.com/0trm/maldini
+- [portico](https://github.com/0trm/portico): code. Package: https://pypi.org/project/portico-cli/
+- [Great Data Analysis](https://0trm.dev/great-data-analysis/): site. Code: https://github.com/0trm/great-data-analysis
+- [MLLC (ML Life Cycle)](https://0trm.dev/mllc/): site. Code: https://github.com/0trm/mllc

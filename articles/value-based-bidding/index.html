@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Value-Based Bidding at a Global Food Company · Tomás Ravalli</title>
+<meta name="description" content="How an XGBoost classifier replaced the hand-set values of actions on a global food company's brand sites for value-based bidding, and got one brand 16% more conversions in the UK.">
+<meta name="author" content="Tomás Ravalli">
+<link rel="canonical" href="https://0trm.dev/articles/value-based-bidding/">
+<link rel="describedby" href="/llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tomás Ravalli">
+<meta property="og:url" content="https://0trm.dev/articles/value-based-bidding/">
+<meta property="og:title" content="Value-Based Bidding at a Global Food Company">
+<meta property="og:description" content="How an XGBoost classifier replaced the hand-set values of actions on a global food company's brand sites for value-based bidding, and got one brand 16% more conversions in the UK.">
+<meta property="og:image" content="https://0trm.dev/img/flow-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Short dashes laid along a flowing field">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": "https://0trm.dev/articles/value-based-bidding/#article",
+  "headline": "Value-Based Bidding at a Global Food Company",
+  "description": "How an XGBoost classifier replaced the hand-set values of actions on a global food company's brand sites for value-based bidding, and got one brand 16% more conversions in the UK.",
+  "url": "https://0trm.dev/articles/value-based-bidding/",
+  "datePublished": "2026-10-25",
+  "dateModified": "2026-11-18",
+  "image": "https://0trm.dev/img/flow-og.jpg",
+  "inLanguage": "en",
+  "mainEntityOfPage": "https://0trm.dev/articles/value-based-bidding/",
+  "isPartOf": { "@id": "https://0trm.dev/#website" },
+  "publisher": { "@type": "Person", "@id": "https://0trm.dev/#person", "name": "Tomás Ravalli", "url": "https://0trm.dev/" },
+  "author": {
+    "@type": "Person",
+    "@id": "https://0trm.dev/#person",
+    "name": "Tomás Ravalli",
+    "url": "https://0trm.dev/"
+  }
+}
+</script>
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>
+  /* Before paint, so a remembered dark theme never flashes light first */
+  (function () {
+    try {
+      var t = localStorage.getItem("0trm-theme");
+      if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
+<script>
+  /* Chrome on iPhone before 158 hides the top of a page a link opened in a new tab behind its toolbar once you scroll (Chromium bug 535595895), so there links open in this tab */
+  (function () {
+    var v = /CriOS\/(\d+)/.exec(navigator.userAgent);
+    if (!v || +v[1] >= 158) return;
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[target="_blank"]');
+      if (a) a.removeAttribute("target");
+    }, true);
+  })();
+</script>
+<style>
+:root {
+  --bg: #fafafa;
+  --text: #383a42;
+  --muted: #696c77;
+  --link: #155aef;
+  --visited: #a626a4;
+  --bar: #f0f0f0;
+  --rule: #d6d6d7;
+  --code: #f2f2f2;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #282c34;
+    --text: #d7dae0;
+    --muted: #9da5b4;
+    --link: #61afef;
+    --visited: #cf8ce2;
+    --bar: #353b45;
+    --rule: #3e4451;
+    --code: #21252b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #282c34;
+  --text: #d7dae0;
+  --muted: #9da5b4;
+  --link: #61afef;
+  --visited: #cf8ce2;
+  --bar: #353b45;
+  --rule: #3e4451;
+  --code: #21252b;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.6 Verdana, Geneva, Tahoma, sans-serif;
+  overflow-wrap: break-word;
+}
+/* Underlines 1px thick, a little below the text, in 40% of the link's color, full on hover, as on the home page */
+a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+a:hover { text-decoration-color: currentColor; }
+a:visited { color: var(--visited); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+
+.layout { padding: 8px 20px 28px; }
+
+/* Contents: every habit, numbered, with the one in view marked */
+.navtop { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+/* Theme: one button showing the theme a click switches to */
+.toggle button { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; padding: 0; background: none; border: 0; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.toggle button:hover { color: var(--text); }
+.toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.toggle .to-light { display: none; }
+:root[data-theme="dark"] .toggle .to-dark { display: none; }
+:root[data-theme="dark"] .toggle .to-light { display: inline-flex; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .toggle .to-dark { display: none; }
+  :root:not([data-theme="light"]) .toggle .to-light { display: inline-flex; }
+}
+.toc summary { cursor: pointer; font-size: 12px; color: var(--muted); padding: 6px 0 0; }
+.toc ol { list-style: none; margin: 6px 0 0; padding: 0; font-size: 12px; line-height: 1.35; }
+.toc li a { display: grid; grid-template-columns: 2.6em 1fr; padding: 4px 6px; color: var(--text); text-decoration: none; border-left: 2px solid transparent; }
+.toc li a:focus-visible { outline-offset: -2px; }
+.toc li a:hover { text-decoration-line: underline; }
+.toc li.l2 a { font-weight: bold; margin-top: 8px; background: var(--bar); }
+.toc li.l3 a { color: var(--muted); }
+.toc li a.on { color: var(--text); border-left-color: var(--link); background: var(--code); }
+.toc .no { display: inline-block; min-width: 2.2em; color: var(--muted); font-weight: normal; }
+
+main { max-width: 44em; }
+h1 { font-size: 24px; line-height: 1.15; margin: 14px 0 4px; text-wrap: balance; }
+h1 + p { color: var(--muted); margin-top: 0; }
+h2 { font-size: 17px; margin: 36px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--text); }
+h3 { font-size: 14px; margin: 24px 0 4px; }
+.no { color: var(--muted); font-weight: normal; margin-right: .2em; }
+p, ul, ol { margin: 0 0 11px; }
+pre { background: var(--code); padding: 10px 12px; margin: 12px 0 16px; font: 12.5px/1.2 Menlo, "SF Mono", Consolas, "DejaVu Sans Mono", monospace; overflow-x: auto; }
+pre code { font: inherit; }
+code { font-family: Menlo, "SF Mono", Consolas, "DejaVu Sans Mono", monospace; font-size: .9em; }
+/* One brand's hand-set values: rules between rows, the values right-aligned */
+.tbl { margin: 12px 0 16px; }
+.tbl table { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.4; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--rule); }
+.tbl th { color: var(--muted); font-weight: normal; border-bottom-color: var(--text); }
+.tbl .num { text-align: right; padding-right: 0; white-space: nowrap; }
+.tbl figcaption { color: var(--muted); font-size: 11px; margin-top: 6px; }
+/* The diagram, drawn with Pele from tools/charts/value-based-bidding.mmd, on the same tint as a code block */
+.chart { margin: 12px 0 16px; padding: 10px 12px; background: var(--code); }
+.chart .pele { display: block; width: 348px; margin: 0 auto; --pele-bg: var(--code); --pele-fg: var(--text); --pele-muted: var(--muted); --pele-line: var(--muted); --pele-surface: var(--bg); --pele-surface-alt: var(--code); --pele-border: var(--rule); --pele-accent: var(--link); }
+footer { font-size: 11px; color: var(--muted); border-top: 1px solid var(--rule); margin-top: 28px; padding-top: 8px; }
+footer p { margin: 0; }
+footer a { white-space: nowrap; }
+
+@media (min-width: 1024px) {
+  .layout { display: grid; grid-template-columns: 290px minmax(0, 44em); column-gap: 56px; }
+  .toc { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 8px 0 20px; }
+  .toc summary { display: none; }
+}
+/* Touch screens: the home link and the theme button take taps from a wider area than they draw, without moving */
+@media (pointer: coarse) {
+  .navtop > a, .toggle button { position: relative; }
+  .navtop > a::after, .toggle button::after { content: ""; position: absolute; inset: -6px; }
+  .navtop > a::after { inset: -10px -6px; }
+}
+@media (max-width: 1023px) {
+  .layout { padding: 4px 16px 24px; }
+  .toc { margin-bottom: 8px; }
+  main ul, main ol { padding-left: 24px; }
+  pre { font-size: 11px; margin-left: -16px; margin-right: -16px; }
+  .chart { margin-left: -16px; margin-right: -16px; }
+  .tbl .ev { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <div class="navtop">
+    <a target="_blank" rel="noopener" href="/">0trm.dev</a>
+    <span class="toggle">
+      <button type="button" class="to-dark" aria-label="Switch to dark theme"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 12.6A6.8 6.8 0 0 1 7.4 4a6.8 6.8 0 1 0 8.6 8.6z"/></svg></button>
+      <button type="button" class="to-light" aria-label="Switch to light theme"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.5v2.5M10 16v2.5M1.5 10H4M16 10h2.5M4 4l1.8 1.8M14.2 14.2 16 16M4 16l1.8-1.8M14.2 5.8 16 4"/></svg></button>
+    </span>
+  </div>
+  <details open>
+    <summary>Contents</summary>
+    <ol>
+      <li class="l2"><a href="#problem"><span class="no">1</span> Problem</a></li>
+      <li class="l3"><a href="#ads-that-bid-by-value"><span class="no">1.1</span> Ads that bid by value</a></li>
+      <li class="l3"><a href="#values-set-by-hand"><span class="no">1.2</span> Values set by hand</a></li>
+      <li class="l2"><a href="#system"><span class="no">2</span> System</a></li>
+      <li class="l3"><a href="#a-model-in-place-of-the-exercise"><span class="no">2.1</span> A model in place of the exercise</a></li>
+      <li class="l3"><a href="#the-pipeline"><span class="no">2.2</span> The pipeline</a></li>
+      <li class="l3"><a href="#a-pilot-first"><span class="no">2.3</span> A pilot first</a></li>
+      <li class="l2"><a href="#evidence"><span class="no">3</span> Evidence</a></li>
+      <li class="l3"><a href="#a-geo-experiment-in-the-uk"><span class="no">3.1</span> A geo-experiment in the UK</a></li>
+      <li class="l3"><a href="#limits"><span class="no">3.2</span> Limits</a></li>
+    </ol>
+  </details>
+</nav>
+<div>
+<main>
+<h1 id="top">Value-Based Bidding at a Global Food Company</h1>
+<p><em>A model, not a group exercise, sets what each action on a global food company's brand sites is worth to its ads.</em></p>
+<p>At a global food company, in 2024 and 2025, I wrote the brief for this project and built the model and its pipeline from the company's side, with WPP, Google Cloud and Google's ad tech team.</p>
+<ul>
+<li><a href="#problem"><strong>Problem</strong></a> – values set by hand</li>
+<li><a href="#system"><strong>System</strong></a> – a model and the loop around it</li>
+<li><a href="#evidence"><strong>Evidence</strong></a> – one geo-experiment, and its limits</li>
+</ul>
+
+<h2 id="problem"><span class="no">1</span> Problem</h2>
+
+<h3 id="ads-that-bid-by-value"><span class="no">1.1</span> Ads that bid by value</h3>
+<p>Google Ads, Search Ads 360 and Display &amp; Video 360 can bid by value: rather than count every conversion the same, they bid more for the visitors likely to bring the most value. That needs a value on each conversion. Many of the company's 1,300 or so brand sites sell nothing directly, so their conversions are actions: a newsletter sign-up, a click through to a retailer, a recipe download, a video watched to the end. GA4 lets each of these events carry a default value, and the ad platforms bid on it.</p>
+
+<h3 id="values-set-by-hand"><span class="no">1.2</span> Values set by hand</h3>
+<p>Each brand's team set those values by hand, with its agency and the company's group marketing team, in a group exercise that 15 brands went through. Part of one brand's list:</p>
+<figure class="tbl">
+<table>
+<thead><tr><th scope="col">Action on the site</th><th scope="col" class="ev">GA4 event</th><th scope="col" class="num">Value (the team's own scale)</th></tr></thead>
+<tbody>
+<tr><td>Newsletter sign-up or account registration</td><td class="ev"><code>newsletter_submit</code>, <code>sign_up</code></td><td class="num">13</td></tr>
+<tr><td>"Buy it now" click through to a retailer</td><td class="ev"><code>buynow_click_cta</code></td><td class="num">11</td></tr>
+<tr><td>Finishing the meal planner setup</td><td class="ev"><code>mealplanner_onboarding</code></td><td class="num">10</td></tr>
+<tr><td>Opening the WhatsApp chatbot</td><td class="ev"><code>chatbot_first_message</code></td><td class="num">6.5</td></tr>
+<tr><td>Downloading a recipe</td><td class="ev"><code>recipe_download</code></td><td class="num">6</td></tr>
+<tr><td>Watching a video to the end</td><td class="ev"><code>video_start</code></td><td class="num">5.5</td></tr>
+<tr><td>Writing a review</td><td class="ev"><code>review_submit</code></td><td class="num">3</td></tr>
+<tr><td>30 seconds or more on a page</td><td class="ev"><code>timer_30s</code></td><td class="num">1</td></tr>
+</tbody>
+</table>
+<figcaption>Eight of the 14 values one brand's team set by hand; event names are paraphrased.</figcaption>
+</figure>
+<p>The numbers record a team's judgment of which actions matter, not how often each one is followed by a goal. They go stale as visitors change what they do, and every new event or site needs another round of the exercise.</p>
+
+<h2 id="system"><span class="no">2</span> System</h2>
+
+<h3 id="a-model-in-place-of-the-exercise"><span class="no">2.1</span> A model in place of the exercise</h3>
+<p>Each site names its goals, the conversions that count in full; for this brand, a newsletter sign-up, an account registration and a buy-now click. An XGBoost classifier, a model built from many small decision trees, learns from GA4 history which other events a visitor triggered, how often and in what order, and whether that visitor went on to reach a goal. The probability it predicts for a visitor who takes an action becomes that action's value. Goals are worth 1, so every value sits between 0 and 1 and stays on that scale as events are added or dropped.</p>
+
+<h3 id="the-pipeline"><span class="no">2.2</span> The pipeline</h3>
+<ol>
+<li>Brand teams still choose which events count as conversions in each GA4 property.</li>
+<li>GA4 exports its events to BigQuery every day, where a validation step checks and formats them.</li>
+<li>BigQuery aggregates the events per site and keeps values on the 0 to 1 scale.</li>
+<li>Vertex AI trains the classifier and scores each action.</li>
+<li>The values go back into GA4 as default event values, refreshed every quarter, and the ad platforms bid on them through the links they already had.</li>
+<li>A dashboard tracks the campaigns, geo-experiments test the bidding, brand experts review the values through a feedback form, and the model is retrained on new data and that feedback.</li>
+</ol>
+<figure class="chart" role="img" aria-label="The loop. GA4 events on the brand sites are exported daily to BigQuery, cleaned and aggregated. An XGBoost classifier on Vertex AI predicts the chance each action leads to a goal. The values go back into GA4, goals at 1 and other actions between 0 and 1, and Google Ads, SA360 and DV360 bid by value. Geo-experiments and experts' feedback feed the next training.">
+<svg xmlns="http://www.w3.org/2000/svg" class="pele pele-flowchart" viewBox="0 0 398 617" width="299" height="463" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_r:var(--pele-radius,4px);--_fm:var(--pele-font-mono,monospace);font:16px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="flowchart"><rect width="100%" height="100%" fill="var(--_bg)"/><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge" data-id="L_G_B_0"><path d="M226.74,80L226.74,146"/><path class="pele-marker" d="M226.74,153L223.38,145L230.1,145Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_B_X_0"><path d="M226.74,225L226.74,266"/><path class="pele-marker" d="M226.74,273L223.38,265L230.1,265Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_X_V_0"><path d="M178.47,369L178.47,382C178.47,393 124.28,393 124.28,404L124.28,410"/><path class="pele-marker" d="M124.28,417L120.92,409L127.64,409Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_V_A_0"><path d="M124.28,489L124.28,530"/><path class="pele-marker" d="M124.28,537L120.92,529L127.64,529Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge" data-id="L_A_X_0"><path d="M329.2,537L329.2,417C329.2,399.5 275.01,399.5 275.01,382L275.01,376"/><path class="pele-marker" d="M275.01,369L278.37,377L271.65,377Z" fill="var(--_l)" stroke="none"/></g></g><g class="pele-edge-labels" font-size="14"><g class="pele-edge-label" data-id="L_G_B_0"><rect x="186.95" y="102.5" width="79.58" height="21" rx="3" fill="var(--_bg)"/><text x="226.74" y="117.9" text-anchor="middle">daily export</text></g><g class="pele-edge-label" data-id="L_A_X_0"><rect x="270.56" y="432" width="117.28" height="42" rx="3" fill="var(--_bg)"/><text text-anchor="middle" xml:space="preserve"><tspan x="329.2" y="447.4">geo-experiments,</tspan><tspan x="329.2" y="468.4">experts' feedback</tspan></text></g></g><g class="pele-nodes"><g class="pele-node pele-shape-rect" data-id="G" transform="translate(226.74,44)"><rect x="-70.92" y="-36" width="141.84" height="72" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" text-anchor="middle" xml:space="preserve"><tspan x="0" y="-6.4">GA4 events on</tspan><tspan x="0" y="17.6">the brand sites</tspan></text></g><g class="pele-node pele-shape-rect" data-id="B" transform="translate(226.74,189)"><rect x="-104.28" y="-36" width="208.56" height="72" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" text-anchor="middle" xml:space="preserve"><tspan x="0" y="-6.4">BigQuery</tspan><tspan x="0" y="17.6">cleaned and aggregated</tspan></text></g><g class="pele-node pele-shape-rect" data-id="X" transform="translate(226.74,321)"><rect x="-100.27" y="-48" width="200.54" height="96" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" text-anchor="middle" xml:space="preserve"><tspan x="0" y="-18.4">XGBoost on Vertex AI</tspan><tspan x="0" y="5.6">the chance each action</tspan><tspan x="0" y="29.6">leads to a goal</tspan></text></g><g class="pele-node pele-shape-rect" data-id="V" transform="translate(124.28,453)"><rect x="-116.28" y="-36" width="232.56" height="72" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" text-anchor="middle" xml:space="preserve"><tspan x="0" y="-6.4">Values back into GA4</tspan><tspan x="0" y="17.6">goals 1, other actions 0 to 1</tspan></text></g><g class="pele-node pele-shape-rect" data-id="A" transform="translate(226.74,573)"><rect x="-117.17" y="-36" width="234.34" height="72" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r)"/><text class="pele-label" text-anchor="middle" xml:space="preserve"><tspan x="0" y="-6.4">Google Ads, SA360, DV360</tspan><tspan x="0" y="17.6">bid by value</tspan></text></g></g></svg>
+</figure>
+
+<h3 id="a-pilot-first"><span class="no">2.3</span> A pilot first</h3>
+<p>Before the model, a pilot loaded the hand-set values into GA4 in bulk, with a Cloud Function that rescaled them to 0 to 1 whenever they changed. The model then only had to replace the numbers, not the path they travel.</p>
+
+<h2 id="evidence"><span class="no">3</span> Evidence</h2>
+
+<h3 id="a-geo-experiment-in-the-uk"><span class="no">3.1</span> A geo-experiment in the UK</h3>
+<p>A geo-experiment splits a market's regions into those that get a change and those that do not, then compares them. For one brand in the UK, regions where campaigns bid on the model's values got <strong>16% more conversions</strong> than regions where they did not.</p>
+
+<h3 id="limits"><span class="no">3.2</span> Limits</h3>
+<ul>
+<li>One experiment in one market gives one number.</li>
+<li>Sites with too little traffic or history to train on are left out of value-based bidding.</li>
+<li>The values measure association, not cause. A visitor who downloads a recipe may have been about to sign up anyway, and the download gets credit for intent it did not create. The geo-experiment tests the bidding as a whole, not each value.</li>
+<li>How far brand teams and agencies should still adjust values once a model sets them was left open. The design keeps experts reviewing the outputs through the feedback form.</li>
+</ul>
+</main>
+<footer><p>Tomás Ravalli · work at a global food company, 2024 to 2025 · <a target="_blank" rel="noopener" href="/#value-based-bidding">in short</a> · <a href="#top">top</a></p></footer>
+</div>
+</div>
+<script>
+(function () {
+  // Theme: the system's until the button is pressed; the choice is shared with the rest of 0trm.dev
+  var root = document.documentElement, mq = matchMedia("(prefers-color-scheme: dark)");
+  document.querySelectorAll(".toggle button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var next = (root.dataset.theme || (mq.matches ? "dark" : "light")) === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("0trm-theme", next); } catch (e) {}
+    });
+  });
+
+  // Contents: folded on phones, closed again after a pick there
+  var toc = document.querySelector(".toc"), details = toc.querySelector("details");
+  var narrow = matchMedia("(max-width: 1023px)");
+  if (narrow.matches) details.removeAttribute("open");
+  toc.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    a.addEventListener("click", function () { if (narrow.matches) details.removeAttribute("open"); });
+  });
+
+  // Mark the last heading above the top fifth of the screen, and keep it visible in the contents
+  var links = {};
+  toc.querySelectorAll('a[href^="#"]').forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+  var heads = Array.prototype.filter.call(document.querySelectorAll("main h2[id], main h3[id]"), function (h) { return links[h.id]; });
+  var marked = null, queued = false;
+  function mark() {
+    queued = false;
+    // Near the end of the page the line moves down, so the last sections, which never reach the top fifth, are marked too
+    var left = document.documentElement.scrollHeight - innerHeight - scrollY, line = innerHeight / 5 + Math.max(0, innerHeight * .8 - left), current = null;
+    heads.forEach(function (h) { if (h.getBoundingClientRect().top <= line) current = h; });
+    var a = current && links[current.id];
+    if (a === marked) return;
+    if (marked) marked.classList.remove("on");
+    marked = a;
+    if (!a) return;
+    a.classList.add("on");
+    if (!narrow.matches) {
+      var r = a.getBoundingClientRect(), box = toc.getBoundingClientRect();
+      if (r.top < box.top || r.bottom > box.bottom) toc.scrollTop += r.top - box.top - box.height / 3;
+    }
+  }
+  addEventListener("scroll", function () { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true });
+  mark();
+})();
+</script>
+<script>
+(function () {
+  // Visits are counted by GoatCounter, which sets no cookies; only on 0trm.dev, so previews on this Mac or the Wi-Fi load nothing
+  if (location.hostname !== "0trm.dev") return;
+  var gc = document.createElement("script");
+  gc.async = true;
+  gc.src = "https://gc.zgo.at/count.js";
+  gc.dataset.goatcounter = "https://0trm.goatcounter.com/count";
+  document.body.appendChild(gc);
+  // A link click is an event, out/ and where it goes; a middle click opens a tab too, a right click or a blocked count.js counts nothing
+  function count(e) {
+    var a = e.target.closest("a[href]");
+    if (!a || e.button > 1 || !window.goatcounter || !goatcounter.count) return;
+    goatcounter.count({ event: true, path: "out/" + a.href.replace(/^https?:\/\/|\/$/g, ""), title: a.textContent });
+  }
+  document.addEventListener("click", count);
+  document.addEventListener("auxclick", count);
+})();
+</script>
+</body>
+</html>

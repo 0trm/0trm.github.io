@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://0trm.dev/sitemap.xml
+
+# AI assistants and their crawlers: allowed, so they can find, read and cite this site.
+# The * group above already allows them; this group names them so the choice is explicit.
+# A crawler named here follows only this group and skips *, so repeat here any Disallow added to *.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: MistralAI-Index
+User-agent: MistralAI-User
+User-agent: meta-webindexer
+User-agent: DuckAssistBot
+Allow: /
