@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Data Science at Camp Nou · Tomás Ravalli</title>
+<meta name="description" content="How a small data team works on ticketing for FC Barcelona at Spotify Camp Nou: analytics, experimentation and predictive modelling, each with a real example.">
+<meta name="author" content="Tomás Ravalli">
+<link rel="canonical" href="https://0trm.dev/data-science-at-camp-nou/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0trm.dev">
+<meta property="og:url" content="https://0trm.dev/data-science-at-camp-nou/">
+<meta property="og:title" content="Data Science at Camp Nou">
+<meta property="og:description" content="How a small data team works on ticketing for FC Barcelona at Spotify Camp Nou: analytics, experimentation and predictive modelling, each with a real example.">
+<meta property="og:image" content="https://0trm.dev/img/flow-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Short dashes laid along a flowing field">
+<meta name="twitter:card" content="summary_large_image">
+<!-- The 0trm.dev icons, so the page looks like the rest of the site in a tab -->
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+  /* Before paint, so a remembered theme never flashes the other one first */
+  (function () {
+    try {
+      var t = localStorage.getItem("0trm-theme");
+      if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
+<style>
+:root {
+  --bg: #fafafa;
+  --text: #383a42;
+  --muted: #696c77;
+  --link: #155aef;
+  --visited: #a626a4;
+  --bar: #f0f0f0;
+  --rule: #d6d6d7;
+  --code: #f2f2f2;
+  --photo: none;
+  /* Fig. 6's lines, checked for colour-blind separation and contrast on this background */
+  --sold: #2a78d6;
+  --released: #c27a00;
+  --model: #c2338f;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #282c34;
+    --text: #d7dae0;
+    --muted: #9da5b4;
+    --link: #61afef;
+    --visited: #c678dd;
+    --bar: #353b45;
+    --rule: #3e4451;
+    --code: #21252b;
+    --photo: brightness(.85);
+    --sold: #4d93dc;
+    --released: #b37b1c;
+    --model: #d4609f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #282c34;
+  --text: #d7dae0;
+  --muted: #9da5b4;
+  --link: #61afef;
+  --visited: #c678dd;
+  --bar: #353b45;
+  --rule: #3e4451;
+  --code: #21252b;
+  --photo: brightness(.85);
+  --sold: #4d93dc;
+  --released: #b37b1c;
+  --model: #d4609f;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.6 Verdana, Geneva, Tahoma, sans-serif;
+  overflow-wrap: break-word;
+}
+/* Underlines 1px thick, a little below the text, in 40% of the link's color, full on hover */
+a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+a:hover { text-decoration-color: currentColor; }
+a:visited { color: var(--visited); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+
+.layout { padding: 8px 20px 28px; }
+
+/* Contents: every section, with the one in view marked */
+.navtop { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+/* Theme: one button showing the theme a click switches to */
+.toggle button { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; padding: 0; background: none; border: 0; color: var(--muted); cursor: pointer; }
+.toggle button:hover { color: var(--text); }
+.toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.toggle .to-light { display: none; }
+:root[data-theme="dark"] .toggle .to-dark { display: none; }
+:root[data-theme="dark"] .toggle .to-light { display: inline-flex; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .toggle .to-dark { display: none; }
+  :root:not([data-theme="light"]) .toggle .to-light { display: inline-flex; }
+}
+.toc summary { cursor: pointer; font-size: 12px; color: var(--muted); padding: 6px 0 0; }
+.toc ol { list-style: none; margin: 6px 0 0; padding: 0; font-size: 12px; line-height: 1.35; }
+.toc li a { display: block; padding: 4px 6px; color: var(--text); text-decoration: none; border-left: 2px solid transparent; }
+.toc li a:focus-visible { outline-offset: -2px; }
+.toc li a:hover { text-decoration: underline; }
+.toc li.l2 a { font-weight: bold; margin-top: 8px; background: var(--bar); }
+.toc li a.on { color: var(--text); border-left-color: var(--link); background: var(--code); }
+
+main { max-width: 44em; }
+h1 { font-size: 24px; line-height: 1.15; margin: 14px 0 4px; }
+h1 + p { color: var(--muted); margin-top: 0; }
+h2 { font-size: 17px; margin: 36px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--text); }
+h3 { font-size: 14px; margin: 24px 0 4px; }
+p, ul, ol { margin: 0 0 11px; }
+li { margin: 0 0 4px; }
+
+/* Figures: centred, a little dimmer in the dark theme, with the caption under them */
+figure { margin: 16px 0 20px; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; filter: var(--photo); }
+/* Fig. 5 is a 307px phone screenshot: keep it near its own size, not doubled */
+figure img[src*="seient-lliure"] { max-width: 230px; }
+figcaption { font-size: 12px; color: var(--muted); text-align: center; margin-top: 6px; }
+
+/* Fig. 6, redrawn: the lines stretch with the column, the text keeps its size */
+.chart { font-size: 11px; line-height: 1; color: var(--muted); }
+.chart .title { margin: 0 0 14px; font-size: 12px; font-weight: bold; color: var(--text); }
+.plot { position: relative; height: 230px; margin: 0 8px; }
+.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.plot line, .plot polyline { vector-effect: non-scaling-stroke; }
+.plot .grid { stroke: var(--rule); stroke-width: 1; }
+.plot .base { stroke: var(--muted); stroke-width: 1; }
+.plot polyline { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.plot polyline.sold { stroke: var(--sold); }
+.plot polyline.released { stroke: var(--released); }
+.plot polyline.model { stroke: var(--model); stroke-dasharray: 6 4; stroke-linecap: butt; }
+.plot .x, .plot .lab { position: absolute; white-space: nowrap; }
+.plot .x { top: 100%; margin-top: 6px; transform: translateX(-50%); }
+.plot .lab { color: var(--text); }
+.plot .lab.above { transform: translateY(-100%); margin-top: -4px; }
+.plot .lab.below { margin-top: 4px; }
+/* Each name carries a short piece of its line, so no name depends on colour alone */
+.plot .lab::before { content: ""; display: inline-block; width: 14px; margin-right: 5px; vertical-align: middle; border-top: 2px solid; }
+.plot .lab.sold::before { border-color: var(--sold); }
+.plot .lab.released::before { border-color: var(--released); }
+.plot .lab.model::before { border-top-style: dashed; border-color: var(--model); }
+.chart .xtitle { margin: 24px 8px 0; text-align: center; }
+
+blockquote { margin: 12px 0 14px; padding: 4px 12px; border-left: 3px solid var(--rule); background: var(--code); }
+blockquote p { margin: 0; }
+
+/* Model details: a plain ruled table, titled by its caption */
+table { width: 100%; border-collapse: collapse; margin: 14px 0 16px; font-size: 13px; line-height: 1.45; }
+caption { text-align: left; font-weight: bold; padding-bottom: 4px; }
+th, td { padding: 4px 6px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+thead th { border-bottom-color: var(--text); }
+td:first-child { white-space: nowrap; }
+
+/* The one rule left from the README: it sets the disclaimer apart from the essay */
+main hr { border: 0; border-top: 1px solid var(--rule); margin: 32px 0 10px; }
+main hr + p { font-size: 12px; color: var(--muted); }
+/* The 0trm.dev homepage's footer */
+footer { font-size: 11px; color: var(--muted); margin-top: 28px; }
+footer p { margin: 0; }
+footer p + p { margin-top: 4px; }
+
+@media (min-width: 1024px) {
+  .layout { display: grid; grid-template-columns: 290px minmax(0, 44em); column-gap: 56px; }
+  .toc { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 8px 0 20px; }
+  .toc summary { display: none; }
+}
+@media (max-width: 1023px) {
+  .layout { padding: 4px 16px 24px; }
+  .toc { margin-bottom: 8px; }
+  table { font-size: 12px; }
+  main ul, main ol { padding-left: 24px; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <div class="navtop">
+    <a href="https://0trm.dev/">0trm.dev</a>
+    <span class="toggle">
+      <button type="button" class="to-dark" aria-label="Switch to dark theme"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 12.6A6.8 6.8 0 0 1 7.4 4a6.8 6.8 0 1 0 8.6 8.6z"/></svg></button>
+      <button type="button" class="to-light" aria-label="Switch to light theme"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.5v2.5M10 16v2.5M1.5 10H4M16 10h2.5M4 4l1.8 1.8M14.2 14.2 16 16M4 16l1.8-1.8M14.2 5.8 16 4"/></svg></button>
+    </span>
+  </div>
+  <details open>
+    <summary>Contents</summary>
+    <ol>
+      <li class="l2"><a href="#team-structure">Team structure</a></li>
+      <li class="l2"><a href="#output">Output</a></li>
+      <li class="l2"><a href="#1-analytics">1. Analytics</a></li>
+      <li class="l2"><a href="#2-experimentation">2. Experimentation</a></li>
+      <li class="l2"><a href="#3-predictive-modeling">3. Predictive modeling</a></li>
+      <li class="l2"><a href="#measuring-success">Measuring success</a></li>
+      <li class="l2"><a href="#future">Future</a></li>
+    </ol>
+  </details>
+</nav>
+<div>
+<main>
+<h1 id="data-science-at-camp-nou">Data Science at Camp Nou</h1>
+<p><em>Tomás Ravalli · December 2022 · model details added October 2026</em></p>
+<p>One of our core activities at <strong>FC Barcelona</strong>'s Venue Business department is selling match day and season tickets to football matches at <strong>Spotify Camp Nou</strong>. We operate in a highly dynamic and complex space, with multiple economic, social and political constraints. As in every business, targets move, but overall our goal is optimizing for match day revenue and fan experience, always keeping a baseline attendance. Mission-wise, we strive to give fans an unforgettable <strong>stadium experience</strong> and players the best possible <strong>match atmosphere</strong>, while maximizing <strong>ticketing revenue</strong> per match.</p>
+<figure><img src="images/an-aerial-view-of-spotify-camp-nou-on-a-match-day.webp" width="1200" height="415" alt="An aerial view of Spotify Camp Nou on a match day" /><figcaption>Fig. 1: An aerial view of Spotify Camp Nou on a match day</figcaption></figure>
+<p>Working at FC Barcelona is exciting because it's one of the largest brands in football, with both strong values and a worldwide recognized playing style that go <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=yyqnd1uNvI0">beyond the pitch</a>. Specifically, working at Ticketing is great since the data available is rich and the data culture is continually growing. Analytical thinking is emphasized from the top down, and the spirit is relying less on intuition and trying to support decisions with data and statistics.</p>
+<p>The motivation for this article is sharing from my perspective how we approach <strong>data science &amp; analytics</strong> challenges at Ticketing, how the team is organized, the way we prioritize our tasks, and what it means for us to succeed – conceptually but also illustrating with real-world examples of fan-facing problems we have tackled. After sharing my thoughts – as a form of reflection of my last 5 years at the company – I will close by mentioning some projects that excite us about the future.</p>
+<h2 id="team-structure">Team structure</h2>
+<p>We are a small multidisciplinary team of product managers, project managers, developers, designers, user researchers, ops, and <strong>data scientists/analysts</strong>, and we collaborate closely on many projects. On the one hand, data scientists/analysts do not work in isolation but in a <strong>business</strong> context and have enough product and business sense to navigate in the problem space and ask the right questions. On the other hand, even though we work together and aligned towards common roadmaps and targets, data scientists/analysts have internal customers; there is a need at the company to exploit the data we have, especially around understanding our <strong>fans</strong> and their behaviors, and also in building tools for other teams internally.</p>
+<figure><img src="images/match-day-at-spotify-camp-nou-from-field-perspective-photo-by-michael-lee.webp" width="1200" height="601" loading="lazy" decoding="async" alt="Match day at Spotify Camp Nou from field perspective" /><figcaption>Fig. 2: Match day at Spotify Camp Nou from field perspective</figcaption></figure>
+<p>Skills-wise, <strong>data scientists/analysts</strong> are creative problem solvers who not only have analytical skills but also understand how and when to use them. They need to be humble about what data can tell, trying to stay objective and out of their own mindset when needed. Because of the low <strong>data-to-business people ratio</strong>, the team is made up of independent workers who have a systematic approach to vague questions; sometimes they might act end-to-end without external support. At a collaborative and relatively small organization like FC Barcelona, they also need to know how to <strong>communicate</strong> – not just having tech expertise but also the ability to interact with other people is a key aspect. In that sense, they also act as translators to a broad group of people. Technical abilities are clearly important, but ultimately their goal is to influence and persuade other employees of the organization to act in accordance with product insights.</p>
+<h2 id="output">Output</h2>
+<p>We mainly output three things as a team:</p>
+<ol>
+<li>Analytics</li>
+<li>Experimentation</li>
+<li>Predictive modeling</li>
+</ol>
+<p>In the next sections, I will dive into and try to illustrate each output with examples. Key to these success stories is our partnership with <strong>local agencies</strong> who understand our business deeply, know the subtleties of the market we operate in, and most importantly have the knowledge to act in it.</p>
+<h2 id="1-analytics">1. Analytics</h2>
+<p>The focus of <strong>data analysts</strong> is to extract knowledge from the way fans interact with our digital products and trying to make sense of the data that we gather – then presenting an argument to convince the organization to make the right strategic <strong>decisions</strong>.</p>
+<p>Product sense is essential for this task: the capacity to see issues from our fans' and other stakeholders' viewpoints, to choose the right <strong>KPIs</strong> for evaluating solutions, and to discover the right problems to tackle. It involves collaborating directly with the product managers, working together in optimizing metrics to grow the <strong>business</strong>. They frequently guide product owners on questions such as how well a feature launch or marketing action is doing, how a specific country is performing, or how tourism is affecting the business.</p>
+<p>Being a data analyst on the product side also means creating a <strong>framework</strong> and analyzing results to influence next product decisions, and working on different inference methods when A/B testing is not possible. It means less building and more demonstrating the ability to communicate and influence effectively through data.</p>
+<h3 id="practical-example-reczones">Practical example: RecZones</h3>
+<p>RecZones is a <strong>data-driven feature</strong> integrated into the online purchase process that estimates users' budget and maps it to recommended areas in the stadium.</p>
+<figure><img src="images/ux-prototype-of-recommended-areas-predicted-by-the-model.webp" width="1200" height="715" loading="lazy" decoding="async" alt="UX prototype of recommended areas predicted by the model" /><figcaption>Fig. 3: UX prototype of recommended areas predicted by the model</figcaption></figure>
+<p>In this example, data analysts formulated the core questions and hypotheses to validate:</p>
+<ul>
+<li>How does the UX impact conversion rates along the purchase funnel?</li>
+<li>How are users interacting with RecZones on an aggregate level – and by platform, device, country?</li>
+<li>What are the main metrics we are trying to improve? Are there secondary metrics to be aware of?</li>
+<li>Is the model affecting performance such as page load time?</li>
+<li>Are users happy with the recommendations, and is there a feedback loop in place?</li>
+<li>Perhaps another look &amp; feel improves user interaction – should we A/B test?</li>
+<li>Are users interacting more with the map or the areas list? Does this differ on mobile vs desktop?</li>
+</ul>
+<h2 id="2-experimentation">2. Experimentation</h2>
+<p>Experimentation is a key element in our development cycle and an effective approach toward product innovation. Making data-driven product decisions means <strong>testing</strong> and validating <strong>hypotheses</strong> continuously. We have weekly meetings where product managers – and basically anyone who wants to – can attend. Each business unit presents results from an <strong>A/B test</strong> or new ideas, which are discussed publicly and can serve as inspiration for other teams.</p>
+<p>In the last years, we have developed a healthy culture of experimentation and a common mindset toward decision-making and exploring new ideas. This applies to plain, low-risk experiments but also extends to more complex ones involving predictive modeling and algorithms.</p>
+<p>Our <strong>testing workflow</strong> consists of four stages, which happen mostly in parallel:</p>
+<blockquote>
+<p>Hypothesis Generation → Pre-test Analysis → Live Testing → Post-test Analysis</p>
+</blockquote>
+<p>We focus on defining the right <a target="_blank" rel="noopener" href="https://www.linkedin.com/pulse/overall-evaluation-criterion-oec-ronny-kohavi/">OEC</a> (Overall Evaluation Criterion) for each experiment and on maintaining a smart tests portfolio – striving for the right <strong>risk/reward</strong> balance and seeking <strong>global optimums</strong>. There are three main benefits we get from experimenting:</p>
+<ol>
+<li><strong>Winning tests</strong> – statistically significant results that help revenue go to production; those that hurt get discarded</li>
+<li><strong>Cost savings</strong> – testing is cheaper than developing in production; inconclusive tests can be discarded without sunk cost</li>
+<li><strong>Fan understanding</strong> – testing is a form of user research that can be leveraged in future experiments or product decisions</li>
+</ol>
+<h3 id="practical-example-match-landing-page">Practical example: Match Landing Page</h3>
+<p>The match landing page is a key web asset in the customer journey of ticket buyers. It displays the competition and venue, date and time, opponent team, countdown, benefits of buying online, and the products podium.</p>
+<figure><img src="images/ticketing-landing-page-for-a-home-match-against-valencia.webp" width="1200" height="998" loading="lazy" decoding="async" alt="Ticketing landing page for a home match against Valencia" /><figcaption>Fig. 4: Ticketing landing page for a home match against Valencia</figcaption></figure>
+<p>This is an example of an asset reaching a local optimum through optimization – we are at a point of repeating previous tests to see if they stand the test of time. We have played with the layout by removing, relocating, and resizing elements; with different product naming and CTAs; adding pricing and accelerators; optimizing for mobile performance; among a hundred other tweaks. Most importantly, we have always defined clear primary and secondary <strong>metrics</strong> to evaluate success before moving on.</p>
+<p>From a business perspective, having this landing page fully optimized makes a significant contribution to incremental tickets sold per match, especially non-basic tickets.</p>
+<h2 id="3-predictive-modeling">3. Predictive modeling</h2>
+<p>Luckily, we have a large number of interactions and attributes of our fans engaging with our products. Before framing an idea as a <strong>machine learning</strong> problem, we think about what is technically possible and what matters for the business. We aim to build models that are both predictive and interpretable, seeking different balances between <strong>predictive power</strong> and <strong>interpretability</strong> depending on the problem.</p>
+<p>The common theme: take a domain question and ask – <em>how can I convert this to a prediction task? Can this be done algorithmically?</em></p>
+<p>Once we have a clear machine learning problem defined, we follow a workflow (outlined linearly for simplicity, but which works iteratively in reality):</p>
+<blockquote>
+<p>Scoping → Data Exploration → Feature Engineering → Model Design → Prototype Analysis → Productionization → Maintenance</p>
+</blockquote>
+<p>We tend to start with simple models and iterate from there. If time allows, we prioritize interpretability above accuracy in early stages and return to more complex models once we have gained as much knowledge as possible. During all phases, we rely heavily on a <strong>collaborative</strong> environment where we can show our approach to someone and get honest, constructive feedback.</p>
+<h3 id="practical-example-smartbooking">Practical example: SmartBooking</h3>
+<p>With a capacity of 99,354, Spotify Camp Nou is the biggest stadium in Europe. Around 85,000 of those seats are owned by members for the entire season, and a significant number frequently don't attend matches for various reasons. To avoid empty seats on match day, the club has an official system called <strong>Seient Lliure</strong> – a platform for members to release their seat and recover a percentage of its face value. A member can decide to release her/his seat at any point before match kick-off, and that seat becomes available for the club to sell to the general public.</p>
+<figure><img src="images/a-screenshot-of-the-seient-lliure-app-as-featured-on-the-app-store.webp" width="307" height="640" loading="lazy" decoding="async" alt="Screenshot of the Seient Lliure app as featured on the App Store" /><figcaption>Fig. 5: Screenshot of the Seient Lliure app as featured on the App Store</figcaption></figure>
+<p>On average, <strong>~40% of seats</strong> for matches at Spotify Camp Nou are released in the last 72 hours before the match. This creates several negative consequences:</p>
+<ul>
+<li>At the time a match goes on sale, there are hardly any releases, so there are hardly any tickets available – and it's highly unlikely to find seats in pairs, while competing secondary ticketing sites do offer paired seats for the same match</li>
+<li>Match after match, a high number of unsold seats remain, showing an inconsistency between real demand and final attendance</li>
+<li>Especially for second-half-of-season matches, hardly any seats become available until 2–3 days before kick-off</li>
+</ul>
+<p><strong>SmartBooking</strong> was conceived to solve these problems and was a disruptive change in the ticket sales purchase process, <a target="_blank" rel="noopener" href="https://www.fcbarcelona.com/en/news/981315/fc-barcelona-promotes-an-intelligent-ticket-sales-model">initially implemented in the 2018/19 season</a>.</p>
+<figure><div class="chart"><p class="title">Seats sold vs. seats released, cumulative</p><div class="plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Line chart of seats over the 61 days before a match. Seats released and seats sold stay low and close together until ten days before, then climb steeply, and on match day more seats have been released than sold. The predictive model expects most of the released seats from the start, and rises with them."><line class="base" x1="0" x2="100" y1="100.00" y2="100.00"/><line class="grid" x1="0" x2="100" y1="77.80" y2="77.80"/><line class="grid" x1="0" x2="100" y1="55.60" y2="55.60"/><line class="grid" x1="0" x2="100" y1="33.30" y2="33.30"/><line class="grid" x1="0" x2="100" y1="11.10" y2="11.10"/><polyline class="sold" points="0.00,96.70 1.64,88.00 3.28,86.00 4.92,85.10 6.56,84.70 8.20,84.20 9.84,83.80 11.48,83.10 13.11,82.90 14.75,82.40 16.39,81.80 18.03,81.30 19.67,81.10 21.31,80.70 22.95,80.40 24.59,80.40 26.23,80.20 27.87,80.20 29.51,80.20 31.15,80.20 32.79,80.20 34.43,80.20 36.07,80.20 37.70,80.20 39.34,80.20 40.98,80.20 42.62,80.20 44.26,80.20 45.90,80.20 47.54,80.20 49.18,80.20 50.82,80.20 52.46,80.20 54.10,80.20 55.74,80.20 57.38,80.20 59.02,80.20 60.66,80.20 62.30,80.20 63.93,80.20 65.57,80.20 67.21,80.20 68.85,80.20 70.49,80.00 72.13,80.00 73.77,80.00 75.41,80.00 77.05,80.00 78.69,80.00 80.33,80.00 81.97,80.00 83.61,79.30 85.25,70.70 86.89,68.40 88.52,67.30 90.16,66.00 91.80,62.00 93.44,56.20 95.08,50.00 96.72,44.70 98.36,37.60 100.00,32.20"/><polyline class="released" points="0.00,80.70 1.64,80.70 3.28,80.40 4.92,80.40 6.56,80.40 8.20,80.40 9.84,80.20 11.48,80.20 13.11,80.20 14.75,80.00 16.39,80.00 18.03,79.80 19.67,79.80 21.31,79.60 22.95,79.30 24.59,79.10 26.23,79.10 27.87,79.10 29.51,78.90 31.15,78.70 32.79,78.70 34.43,78.40 36.07,78.40 37.70,78.20 39.34,78.00 40.98,78.00 42.62,77.80 44.26,77.80 45.90,77.60 47.54,77.30 49.18,77.10 50.82,77.10 52.46,76.70 54.10,76.70 55.74,76.40 57.38,76.20 59.02,76.00 60.66,75.80 62.30,75.80 63.93,75.60 65.57,75.60 67.21,75.60 68.85,75.30 70.49,74.90 72.13,74.70 73.77,74.40 75.41,74.00 77.05,73.80 78.69,73.60 80.33,73.10 81.97,72.40 83.61,71.80 85.25,71.10 86.89,70.00 88.52,69.10 90.16,67.80 91.80,64.20 93.44,59.60 95.08,47.30 96.72,40.70 98.36,31.30 100.00,15.30"/><polyline class="model" points="0.00,44.40 1.64,44.40 3.28,44.40 4.92,44.40 6.56,44.40 8.20,44.40 9.84,44.40 11.48,44.40 13.11,44.40 14.75,44.40 16.39,44.40 18.03,44.40 19.67,44.40 21.31,44.40 22.95,44.40 24.59,44.40 26.23,44.40 27.87,44.40 29.51,44.40 31.15,44.40 32.79,44.40 34.43,44.40 36.07,44.40 37.70,44.40 39.34,44.40 40.98,44.40 42.62,44.40 44.26,44.40 45.90,44.40 47.54,44.40 49.18,44.40 50.82,44.40 52.46,44.40 54.10,44.40 55.74,44.40 57.38,44.40 59.02,44.40 60.66,44.40 62.30,44.40 63.93,44.40 65.57,44.40 67.21,44.40 68.85,44.40 70.49,44.40 72.13,44.40 73.77,44.40 75.41,44.40 77.05,44.40 78.69,44.40 80.33,44.40 81.97,44.40 83.61,44.40 85.25,44.40 86.89,44.40 88.52,44.40 90.16,44.40 91.80,44.40 93.44,44.00 95.08,37.60 96.72,31.30 98.36,20.00 100.00,8.70"/></svg><span class="x" style="left:1.64%">60</span><span class="x" style="left:18.03%">50</span><span class="x" style="left:34.43%">40</span><span class="x" style="left:50.82%">30</span><span class="x" style="left:67.21%">20</span><span class="x" style="left:83.61%">10</span><span class="x" style="left:100.00%">0</span><span class="lab model above" style="left:1.64%;top:44.40%">Predictive model</span><span class="lab released above" style="left:34.43%;top:74.20%">Seats released</span><span class="lab sold below" style="left:34.43%;top:81.60%">Seats sold</span></div><p class="xtitle">Days before the match</p></div><figcaption>Fig. 6: A simplified graph explaining the problem SmartBooking solves</figcaption></figure>
+<p>With SmartBooking, users do not select seats but an <strong>area of the stadium</strong> instead, and the club allocates seats in that area a few days before the match.</p>
+<p>At its core, a <strong>prediction model</strong> for &quot;tickets available to sell&quot; was built based on <em>Seient Lliure</em> predictions for each area of the stadium across different time horizons (72, 48, 24, and 0 hours before the match), using features of the match, the rival and the stadium area.</p>
+<table>
+<caption>Model details</caption>
+<thead>
+<tr>
+<th style="text-align:left">Aspect</th>
+<th style="text-align:left">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Target</strong></td>
+<td style="text-align:left">Seats available to sell per stadium area, i.e. member seats released through <em>Seient Lliure</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Horizons</strong></td>
+<td style="text-align:left">72, 48, 24 and 0 hours before kick-off</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Approach</strong></td>
+<td style="text-align:left">Supervised regression, one prediction per area and horizon</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Evaluation</strong></td>
+<td style="text-align:left">85% accuracy, against 65% for domain experts' estimates, 45% for historical averages and 15% for a random guess</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Team</strong></td>
+<td style="text-align:left">Built with an external AI/ML agency; I brought the domain expertise and worked with the agency team on scoping, features, roadmap, production and maintenance</td>
+</tr>
+</tbody>
+</table>
+<p>Business results: on average <strong>10% more tickets sold per season</strong>, plus a <strong>40% increase in average ticket value</strong>, as a consequence of:</p>
+<ul>
+<li>Maximizing ticket sales through availability <strong>forecasting</strong> – possible to sell tickets in advance regardless of when members release them</li>
+<li>Enabling <strong>dynamic pricing</strong> strategies due to a higher commercialization timespan</li>
+<li>Unlocking <strong>cross &amp; up-selling</strong> and new sales channels (via APIs) by bridging native outdated systems</li>
+</ul>
+<h2 id="measuring-success">Measuring success</h2>
+<p>For practical things, there are obvious measures: <strong>product KPIs, conversion rates, and experimentation metrics</strong>. What becomes harder is the qualitative aspect – the perceived value contributed as a team. Having data, a success metric, and a model is not enough; we also need feedback from our stakeholders to make sure we are making a real impact.</p>
+<p>For <strong>predictive modeling</strong>, we monitor how successful the model is in aggregate over time, measured by how the organization internally views its usefulness: Are they using it? Do they trust it? Are they asking for improvements? Are they engaged and coming up with new ideas? These are harder to quantify but still useful for a sanity check.</p>
+<p>For <strong>product analytics</strong>, we look at soft metrics such as whether we are changing the behavior of internal clients and actually affecting their decisions – and how those decisions translate into business impact. For <strong>experimentation</strong>, it's fairly straightforward: when we get statistically significant results impacting revenue, conversion rate, transactions, or other relevant metrics, the data speaks for itself.</p>
+<h2 id="future">Future</h2>
+<p>The last years have been challenging and fun, as we've been very focused on increasing the quality of the overall ticketing experience through <strong>product analytics</strong>, as well as working closely with product teams to test hypotheses, identify new opportunities, and respond to feedback from fans and stakeholders.</p>
+<p>I am optimistic about how far data literacy has come at the organization and what the future holds. There are truly exciting Ticketing <strong>digital projects and products</strong> where data will play a relevant role:</p>
+<ul>
+<li><strong>Barça eTicket</strong> – the digitalization of tickets to Spotify Camp Nou, allowing fans to access the venue through a new official stadium mobile app; this will unlock a broad set of commercial possibilities while effectively fighting fraud</li>
+<li><strong>Barça ID</strong> – each eTicket will be linked to a unique fan digital profile/account, making it fascinating to explore the diversity of our fans by adding new dimensions</li>
+<li><a target="_blank" rel="noopener" href="https://espaibarca.fcbarcelona.com/en/"><strong>Espai Barça</strong></a> – a huge and ambitious project set to transform the FC Barcelona venue and stadium</li>
+</ul>
+<p>I hope this gives you insight into applied product analytics at Spotify Camp Nou's ticketing, and the variety of problems we get to solve daily. We are a team driven by our passion for the business and our excitement to be leaders in the <strong>sports industry</strong>.</p>
+<p>Personally, I really enjoy trying to understand things through data, reframing a business problem and applying analytical thinking to solve it. I am particularly looking forward to seeing how data will impact many industries, and I am thrilled to be a part of that future.</p>
+<hr />
+<p><em>Disclaimer: The views and opinions expressed in this publication are those of the author and do not necessarily reflect the views or positions of any entities he represents.</em></p>
+
+</main>
+<footer><p>If you are an agent, read <a target="_blank" rel="noopener" href="/llms.txt">/llms.txt</a></p><p>© 2026 0trm · <a href="#top">top</a></p></footer>
+</div>
+</div>
+<script>
+(function () {
+  // Theme: the system's until the button is pressed; the choice is shared with the rest of 0trm.dev
+  var root = document.documentElement, mq = matchMedia("(prefers-color-scheme: dark)");
+  document.querySelectorAll(".toggle button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var next = (root.dataset.theme || (mq.matches ? "dark" : "light")) === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("0trm-theme", next); } catch (e) {}
+    });
+  });
+
+  // Contents: folded on phones, closed again after a pick there
+  var toc = document.querySelector(".toc"), details = toc.querySelector("details");
+  var narrow = matchMedia("(max-width: 1023px)");
+  if (narrow.matches) details.removeAttribute("open");
+  toc.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    a.addEventListener("click", function () { if (narrow.matches) details.removeAttribute("open"); });
+  });
+
+  // Mark the last heading above the top fifth of the screen, and keep it visible in the contents
+  var links = {};
+  toc.querySelectorAll('a[href^="#"]').forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+  var heads = Array.prototype.filter.call(document.querySelectorAll("main h2[id]"), function (h) { return links[h.id]; });
+  var marked = null, queued = false;
+  function mark() {
+    queued = false;
+    var left = document.documentElement.scrollHeight - innerHeight - scrollY, line = innerHeight / 5 + Math.max(0, innerHeight * .8 - left), current = null;
+    heads.forEach(function (h) { if (h.getBoundingClientRect().top <= line) current = h; });
+    var a = current && links[current.id];
+    if (a === marked) return;
+    if (marked) marked.classList.remove("on");
+    marked = a;
+    if (!a) return;
+    a.classList.add("on");
+    if (!narrow.matches) {
+      var r = a.getBoundingClientRect(), box = toc.getBoundingClientRect();
+      if (r.top < box.top || r.bottom > box.bottom) toc.scrollTop += r.top - box.top - box.height / 3;
+    }
+  }
+  addEventListener("scroll", function () { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true });
+  mark();
+})();
+</script>
+</body>
+</html>
